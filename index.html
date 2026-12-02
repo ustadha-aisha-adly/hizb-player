@@ -79,12 +79,8 @@ audio{width:100%;margin-top:4px;height:34px}
 </section>
 
 <section>
-<h2>٢) اختاري الأحزاب والتكرار</h2>
-<div class="row">
-من حزب <input id="from" type="number" min="1" max="60" value="1">
-إلى <input id="to" type="number" min="1" max="60" value="2">
-<button id="addRange" class="sec">إضافة</button>
-</div>
+<h2>٢) اختاري ما تريدين سماعه</h2>
+<p class="note">ضعي علامة ✓ على أي حزب تريدينه، بأي ترتيب ومن أي مكان (لا يلزم أن تكون متتالية). لاختيار ربع واحد أو أكثر اضغطي زر «الأرباع» بجانب الحزب. الرقم ×  هو عدد مرات التكرار.</p>
 <div class="row">
 <button id="all" class="sec">تحديد الكل</button>
 <button id="none" class="sec">مسح التحديد</button>
@@ -92,10 +88,17 @@ audio{width:100%;margin-top:4px;height:34px}
 <button id="applyRep" class="sec">تطبيق</button>
 </div>
 <div class="row">
-ترتيب التشغيل:
-<select id="order"><option value="pick">حسب ترتيب الاختيار</option><option value="num">حسب رقم الحزب</option></select>
-<label><input id="loop" type="checkbox"> إعادة القائمة كلها بعد الانتهاء</label>
+<label>ترتيب التشغيل:
+<select id="order"><option value="pick">حسب ترتيب ما اخترتِه (الأول فالثاني...)</option><option value="num">حسب رقم الحزب (من الأصغر للأكبر)</option></select></label>
 </div>
+<div class="row"><label><input id="loop" type="checkbox"> إعادة القائمة كلها بعد الانتهاء</label></div>
+<div id="summary" class="note" style="font-weight:600"></div>
+<details class="row" style="display:block"><summary class="note">اختيار سريع لمجموعة متتالية (اختياري)</summary>
+<div class="row">
+من حزب <input id="from" type="number" min="1" max="60" value="1">
+إلى <input id="to" type="number" min="1" max="60" value="2">
+<button id="addRange" class="sec">إضافة</button>
+</div></details>
 <div id="grid"></div>
 </section>
 
@@ -212,6 +215,17 @@ function refresh(){
     d.querySelector('.ex').textContent='الأرباع '+(sel&&cnt<4?'('+cnt+'/4) ':'')+'▾';
     var sm=d.querySelector('small');
     sm.textContent='الجزء '+Math.ceil(h/2)+' - '+SIZES[h-1]+' ميجا'+(totalFiles()>0&&c<4?' - ناقص ('+c+' من 4)':'');
+  }
+  var sm2=$('summary');
+  if(sm2){
+    if(!os.length){sm2.textContent='لم تختاري شيئًا بعد.'}
+    else{
+      var parts=os.map(function(h){
+        var c=0;for(var q=1;q<=4;q++)if(qOn(h,q))c++;
+        return 'حزب '+h+(c<4?' ('+c+' من 4 أرباع)':'')+((reps[h]||1)>1?' ×'+reps[h]:'');
+      });
+      sm2.textContent='سيُشغَّل ('+os.length+'): '+parts.join(' ← ');
+    }
   }
   var t=totalFiles();
   $('found').textContent=t?('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':'')):'لم يتم اختيار ملفات بعد.';
