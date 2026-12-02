@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b4f">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFk0lEQVR4nO3cwW3bQBCF4XWQPnxONSkixzSQEtxE6ko7OSxAGKZIkXzizpvZ/zsb0HL315ASbL+9//7ZgKu+RS8AuREQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkHyPXoCRfx9/j//wjz+/7ltJIm/T/pvfU7kcMWdS0wX08m7WpipploAGdLM2Q0nFAwrpZq1wSWUDMknns5IZFQzocjqnDnjMq/grFdDZQ33hWQa+dKwiAR0/vwEnZ7WYu1UI6OCBDT4tz1W9XO6AjhxS+AmlWORliQN6ejBWp5JrtcdlDWj/PGwPI+myd+QLqMAZFLiERbJf56ix9fvrNPwKdEemCbSzs1nS+aLAFaWZQAX2em1n5VnmUI6AStbTZW8owS1sax+zp/NF0st0n0BJt/WCrSsyn0PWAc1TT5exId+AZqunS9eQb0AP1a6ny3WNpgE9fMPl2lnFwyv1HEKOAU1eT5elIbuADPfIitv+2AX0kDh+3Db9oBRD1yug+25e/z7+ZszI/0ZmFNCARx+rrT/IvCGjgMZIOopsuQQ0+JNXroych5BLQGtj/v7G5Biesn2gtggo9hSzNLTmsHKLgNbG/w2Xw2Hs8xxC8QH5nFyKjL4IX3B8QGuxb7XwI9lhOISCA/I8rVyjKHapdhPI503mmZHP/nR2AbnxzMhHZECJDsZ8qYHL85pAbvP5M59RZLVLXgH588nIRFhA62OwemPtC29ovVdRS2ICXcQo6ghIQkYxARXbdJOMQtbgMoESPQBtGXx+JjvmElANJqNoJAJ6vakyIqC7TJIRAd2rfEMBAaX+CvGC+0aRw9eJTKBBqt7RCGioeg0R0GjFRhEBxSiTEQFFKpARAcVL3RABWcg7ir5HLwCtZf4mjAkUL289jQkUK3U6HQHFKJBOR0CjlUmn4xloqGL1NCbQMPXS6QImkMMvIYz048+vm+px+MUYbmH3qjp4FtzC7lI+nY6AXm+SdDoCeqWp0ulcnoEKPEeP/8+yI19uS0xAxd6p933OOruM8S/KLUzi0E0sArqIdLqwZ6DUXyeG1+PwFWLHBDonPB03Lp/COuchZPKk3Mx2KTIgk/M4wnypgcvjFvaEeTrhvG5hzWk++9yzPvPZny44IMMTaq7pbIldqt0EatFvMud03MZPcwjI58ByDZ4ufMHxAT00/j+ehp/EU4bjp5kEFHt4/ulscVi5RUAPDXjDpRg8nef4aT4BPTzI+3YtUTptYx9M1j/dF4km+16GywRqQ4ZQxnqcx0+zCqjd2VCue9bCvJ7mFtAWsSGrHT/O9sH5M7uAkh72MG77YxdQG/6JzJP/zatzDKhN31CWepptQFtmaCjXNfoGtPWGy7W/Z21dnef4ac4BtfkaSldPMw+ozdRQxnpaa2/vv39Gr+G5nVzM9/eI1FfnPoG6nX3MPopS19OyBNSKNpS9npblFrbYbyXLprdCF5JmAnX7O5tlFJWpp6WbQIukZ5B02TuyBtQOzBur88i12uMSB9SO3bPCDybFIi/LHVB38NHH838Y5k2nqxBQO/P4PODArBZztyIBdWc/hb3w/AJfOlapgLrLH+ZPHeqYV/FXMKDO8DuhYul0ZQPqTDIqmU5XPKBFSEmFu1nMEtBizJ/c3/0SPqYLaPHykqbqZjFvQGunkpozlzUCgiTZr3PADQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJP8BrkE9h4hJSucAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFk0lEQVR4nO3cwW3bQBCF4XWQPnxONSkixzSQEtxE6ko7OSxAGKZIkXzizpvZ/zsb0HL315ASbL+9//7ZgKu+RS8AuREQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkHyPXoCRfx9/j//wjz+/7ltJIm/T/pvfU7kcMWdS0wX08m7WpipploAGdLM2Q0nFAwrpZq1wSWUDMknns5IZFQzocjqnDnjMq/grFdDZQ33hWQa+dKwiAR0/vwEnZ7WYu1UI6OCBDT4tz1W9XO6AjhxS+AmlWORliQN6ejBWp5JrtcdlDWj/PGwPI+myd+QLqMAZFLiERbJf56ix9fvrNPwKdEemCbSzs1nS+aLAFaWZQAX2em1n5VnmUI6AStbTZW8owS1sax+zp/NF0st0n0BJt/WCrSsyn0PWAc1TT5exId+AZqunS9eQb0AP1a6ny3WNpgE9fMPl2lnFwyv1HEKOAU1eT5elIbuADPfIitv+2AX0kDh+3Db9oBRD1yug+25e/z7+ZszI/0ZmFNCARx+rrT/IvCGjgMZIOopsuQQ0+JNXroych5BLQGtj/v7G5Biesn2gtggo9hSzNLTmsHKLgNbG/w2Xw2Hs8xxC8QH5nFyKjL4IX3B8QGuxb7XwI9lhOISCA/I8rVyjKHapdhPI503mmZHP/nR2AbnxzMhHZECJDsZ8qYHL85pAbvP5M59RZLVLXgH588nIRFhA62OwemPtC29ovVdRS2ICXcQo6ghIQkYxARXbdJOMQtbgMoESPQBtGXx+JjvmElANJqNoJAJ6vakyIqC7TJIRAd2rfEMBAaX+CvGC+0aRw9eJTKBBqt7RCGioeg0R0GjFRhEBxSiTEQFFKpARAcVL3RABWcg7ir5HLwCtZf4mjAkUL289jQkUK3U6HQHFKJBOR0CjlUmn4xloqGL1NCbQMPXS6QImkMMvIYz048+vm+px+MUYbmH3qjp4FtzC7lI+nY6AXm+SdDoCeqWp0ulcnoEKPEeP/8+yI19uS0xAxd6p933OOruM8S/KLUzi0E0sArqIdLqwZ6DUXyeG1+PwFWLHBDonPB03Lp/COuchZPKk3Mx2KTIgk/M4wnypgcvjFvaEeTrhvG5hzWk++9yzPvPZny44IMMTaq7pbIldqt0EatFvMud03MZPcwjI58ByDZ4ufMHxAT00/j+ehp/EU4bjp5kEFHt4/ulscVi5RUAPDXjDpRg8nef4aT4BPTzI+3YtUTptYx9M1j/dF4km+16GywRqQ4ZQxnqcx0+zCqjd2VCue9bCvJ7mFtAWsSGrHT/O9sH5M7uAkh72MG77YxdQG/6JzJP/zatzDKhN31CWepptQFtmaCjXNfoGtPWGy7W/Z21dnef4ac4BtfkaSldPMw+ozdRQxnpaa2/vv39Gr+G5nVzM9/eI1FfnPoG6nX3MPopS19OyBNSKNpS9npblFrbYbyXLprdCF5JmAnX7O5tlFJWpp6WbQIukZ5B02TuyBtQOzBur88i12uMSB9SO3bPCDybFIi/LHVB38NHH838Y5k2nqxBQO/P4PODArBZztyIBdWc/hb3w/AJfOlapgLrLH+ZPHeqYV/FXMKDO8DuhYul0ZQPqTDIqmU5XPKBFSEmFu1nMEtBizJ/c3/0SPqYLaPHykqbqZjFvQGunkpozlzUCgiTZr3PADQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJP8BrkE9h4hJSucAAAAASUVORK5CYII=">
+<title>مشغّل أحزاب القرآن - الحصري</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2b24;--mute:#66736c;--g:#1f6b4f;--g2:#e3f1ea;--line:#ddd6c6;--warn:#b4531a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.5;padding-bottom:170px}
+header{padding:18px 16px 6px}
+h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+section{background:var(--card);margin:12px;border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{margin:0 0 8px;font-size:17px;color:var(--g)}
+button,input,select{font:inherit}
+button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.sec{background:var(--g2);color:var(--g)}
+button:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input[type=number]{width:64px;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center;min-height:40px}
+.note{color:var(--mute);font-size:14px}
+#found{font-weight:600}
+#grid{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:700px){#grid{grid-template-columns:1fr 1fr}}
+.h{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
+.h.sel{background:var(--g2);border-color:var(--g)}
+.h.miss{opacity:.5}
+.h input[type=checkbox]{width:24px;height:24px;accent-color:var(--g)}
+.h .t{flex:1}
+.h .t small{display:block;color:var(--mute);font-size:12px}
+.h{flex-wrap:wrap}
+.h .ex{background:var(--g2);color:var(--g);padding:4px 10px;min-height:36px;font-size:14px}
+.qs{display:none;width:100%;grid-template-columns:1fr 1fr;gap:6px;padding:4px 0 6px}
+.h.open .qs{display:grid}
+.qr{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff}
+.qr.on{border-color:var(--g);background:#fff}
+.qr.miss{opacity:.45}
+.qr input[type=checkbox]{width:22px;height:22px;accent-color:var(--g)}
+.qr .qt{flex:1;font-size:14px}
+.qr input[type=number]{width:46px;min-height:32px;padding:4px}
+.h .ord{min-width:26px;text-align:center;color:var(--g);font-weight:700}
+.h label.rep{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.h .rep input{width:54px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--g);padding:10px 12px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+#now{font-weight:700;font-size:16px}
+#sub{color:var(--mute);font-size:13px;min-height:19px}
+audio{width:100%;margin-top:4px;height:34px}
+#spd{font-size:14px;margin:2px 0 0!important}
+#spd select{padding:4px;min-height:32px}
+#bar .row{margin:4px 0 0;gap:6px;flex-wrap:nowrap}
+#bar button{padding:6px 8px;min-height:40px;font-size:15px;flex:1}
+#bar #play{flex:1.6}
+.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+<h1>مشغّل أحزاب القرآن الكريم - الشيخ الحصري</h1>
+<p>يعمل بدون إنترنت. الملفات تبقى على جهازك ولا تُرفع لأي مكان.</p>
+</header>
+
+<section>
+<h2>١) ملفات الصوت</h2>
+<p class="note">بعد تحميل المصحف وفك الضغط، اضغطي الزر واختاري كل ملفات mp3 (أسماؤها مثل <bdi>P01H01Q1.mp3</bdi> أي الحزب ١ الربع ١). يمكنك اختيار المجلد كله. تُحفظ الملفات في المتصفح بعد أول اختيار ليفتح المشغّل بدونها لاحقًا إن أمكن.</p>
+<div class="row">
+<button id="pickFiles">اختيار الملفات</button>
+<button id="pickDir" class="sec">اختيار مجلد</button>
+</div>
+<input id="fileIn" type="file" accept="audio/*,.mp3,.ogg" multiple hidden>
+<input id="dirIn" type="file" webkitdirectory multiple hidden>
+<div id="found" class="note">لم يتم اختيار ملفات بعد.</div>
+<div id="store" class="note"></div>
+<div class="row"><button id="clearStore" class="sec" style="display:none">حذف الملفات المحفوظة من المتصفح</button></div>
+</section>
+
+<section>
+<h2>٢) اختاري الأحزاب والتكرار</h2>
+<div class="row">
+من حزب <input id="from" type="number" min="1" max="60" value="1">
+إلى <input id="to" type="number" min="1" max="60" value="2">
+<button id="addRange" class="sec">إضافة</button>
+</div>
+<div class="row">
+<button id="all" class="sec">تحديد الكل</button>
+<button id="none" class="sec">مسح التحديد</button>
+تكرار الكل <input id="allRep" type="number" min="1" max="99" value="1">
+<button id="applyRep" class="sec">تطبيق</button>
+</div>
+<div class="row">
+ترتيب التشغيل:
+<select id="order"><option value="pick">حسب ترتيب الاختيار</option><option value="num">حسب رقم الحزب</option></select>
+<label><input id="loop" type="checkbox"> إعادة القائمة كلها بعد الانتهاء</label>
+</div>
+<div id="grid"></div>
+</section>
+
+<div id="bar">
+<div id="now">لم يبدأ التشغيل</div>
+<div id="sub"></div>
+<audio id="au" controls></audio>
+<div class="row" id="spd">السرعة: <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select> <span class="note">×</span></div>
+<div class="row">
+<button id="play">▶ تشغيل</button>
+<button id="prevH" class="sec">⏮ سابق</button>
+<button id="nextH" class="sec">تالي ⏭</button>
+<button id="stop" class="sec">إيقاف</button>
+</div>
+</div>
+
+<script>
+var SIZES=[9.6, 10.0, 10.1, 10.6, 9.4, 10.4, 10.8, 9.7, 8.4, 9.7, 10.0, 9.7, 10.9, 11.0, 9.5, 11.5, 10.6, 8.5, 10.7, 9.4, 10.1, 10.5, 8.2, 11.1, 11.8, 9.7, 10.7, 8.8, 10.9, 10.1, 8.3, 9.2, 8.7, 10.0, 10.8, 10.5, 10.9, 11.8, 10.3, 10.5, 12.3, 8.5, 8.8, 10.8, 10.4, 11.9, 9.9, 9.4, 9.9, 12.4, 11.1, 9.4, 9.3, 12.5, 11.5, 9.4, 10.7, 10.4, 10.0, 11.1];
+var files={};            // key "H01Q1" -> File
+var selected=[];         // hizb numbers in pick order
+var reps={}, qsel={}, qrep={};             // hizb -> repeat count
+var queue=[], qi=-1, curURL=null, playing=false;
+function $(i){return document.getElementById(i)}
+function pad(n){return (n<10?'0':'')+n}
+function key(h,q){return 'H'+pad(h)+'Q'+q}
+
+function parseName(name){
+  var m=/H(\d{1,2})Q([1-4])/i.exec(name);
+  if(!m)return null;
+  var h=+m[1];
+  if(h<1||h>60)return null;
+  return key(h,+m[2]);
+}
+function ingest(list){
+  var added=[];
+  for(var i=0;i<list.length;i++){
+    var f=list[i];
+    if(!/\.(mp3|ogg|m4a|wav)$/i.test(f.name))continue;
+    var k=parseName(f.name);
+    if(!k)continue;
+    var old=files[k];
+    if(!old || old.rel || (/\.mp3$/i.test(f.name) && !/\.mp3$/i.test(old.name))){files[k]=f;added.push([k,f])}
+  }
+  refresh();
+  if(added.length)idbSave(added);
+}
+function have(h){var c=0;for(var q=1;q<=4;q++)if(files[key(h,q)])c++;return c}
+function totalFiles(){return Object.keys(files).length}
+
+function build(){
+  var g=$('grid');g.innerHTML='';
+  for(var h=1;h<=60;h++){
+    (function(h){
+      var d=document.createElement('div');d.className='h';d.id='h'+h;
+      d.innerHTML='<span class="ord"></span><input type="checkbox" aria-label="حزب '+h+'"><div class="t">الحزب '+h+'<small>الجزء '+Math.ceil(h/2)+' - '+SIZES[h-1]+' ميجا</small></div><label class="rep">× <input type="number" min="1" max="99" value="1"></label><button class="ex" type="button">الأرباع ▾</button><div class="qs"></div>';
+      var qs=d.querySelector('.qs');
+      for(var q=1;q<=4;q++){(function(q){
+        var r=document.createElement('div');r.className='qr';r.id='q'+h+'_'+q;
+        r.innerHTML='<input type="checkbox" aria-label="حزب '+h+' ربع '+q+'"><span class="qt">الربع '+q+'</span><span class="note">×</span><input type="number" min="1" max="99" value="1">';
+        r.querySelector('input[type=checkbox]').onchange=function(){toggleQ(h,q,this.checked)};
+        r.querySelector('input[type=number]').onchange=function(){setQrep(h,q,this.value)};
+        qs.appendChild(r);
+      })(q)}
+      d.querySelector('.ex').onclick=function(){d.classList.toggle('open')};
+      d.querySelector('input[type=checkbox]').onchange=function(){toggle(h,this.checked)};
+      d.querySelector('.rep input').onchange=function(){reps[h]=clampRep(this.value);this.value=reps[h];save()};
+      g.appendChild(d);
+    })(h);
+  }
+}
+function clampRep(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,99)}
+function qOn(h,q){return !!(qsel[h]&&qsel[h][q])}
+function setAllQ(h,on){qsel[h]={};for(var q=1;q<=4;q++)qsel[h][q]=on}
+function toggle(h,on){
+  var i=selected.indexOf(h);
+  if(on&&i<0)selected.push(h);
+  if(on)setAllQ(h,true);
+  if(!on&&i>=0)selected.splice(i,1);
+  if(!on)setAllQ(h,false);
+  refresh();save();
+}
+function toggleQ(h,q,on){
+  if(selected.indexOf(h)<0){if(!on){refresh();return}selected.push(h);setAllQ(h,false)}
+  if(!qsel[h])setAllQ(h,false);
+  qsel[h][q]=on;
+  var any=false;for(var k=1;k<=4;k++)if(qsel[h][k])any=true;
+  if(!any){selected.splice(selected.indexOf(h),1)}
+  refresh();save();
+}
+function setQrep(h,q,v){if(!qrep[h])qrep[h]={};qrep[h][q]=clampRep(v);refresh();save()}
+function getQrep(h,q){return (qrep[h]&&qrep[h][q])||1}
+function orderedSel(){
+  var s=selected.slice();
+  if($('order').value==='num')s.sort(function(a,b){return a-b});
+  return s;
+}
+function refresh(){
+  var os=orderedSel();
+  for(var h=1;h<=60;h++){
+    var d=$('h'+h),sel=selected.indexOf(h)>=0,c=have(h);
+    d.classList.toggle('sel',sel);
+    d.classList.toggle('miss',totalFiles()>0&&c<4);
+    d.querySelector('input[type=checkbox]').checked=sel;
+    d.querySelector('.rep input').value=reps[h]||1;
+    d.querySelector('.ord').textContent=sel?(os.indexOf(h)+1):'';
+    for(var q=1;q<=4;q++){
+      var r=$('q'+h+'_'+q);
+      r.classList.toggle('on',sel&&qOn(h,q));
+      r.classList.toggle('miss',totalFiles()>0&&!files[key(h,q)]);
+      r.querySelector('input[type=checkbox]').checked=sel&&qOn(h,q);
+      r.querySelector('input[type=number]').value=getQrep(h,q);
+    }
+    var cnt=0;for(var q2=1;q2<=4;q2++)if(sel&&qOn(h,q2))cnt++;
+    d.querySelector('.ex').textContent='الأرباع '+(sel&&cnt<4?'('+cnt+'/4) ':'')+'▾';
+    var sm=d.querySelector('small');
+    sm.textContent='الجزء '+Math.ceil(h/2)+' - '+SIZES[h-1]+' ميجا'+(totalFiles()>0&&c<4?' - ناقص ('+c+' من 4)':'');
+  }
+  var t=totalFiles();
+  $('found').textContent=t?('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':'')):'لم يتم اختيار ملفات بعد.';
+  $('found').className=(t&&t<240)?'warn':'note';
+}
+function save(){try{localStorage.setItem('hizbSel',JSON.stringify({sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
+function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=j.s||[];qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp}}catch(e){}}
+
+// queue: one entry per quarter file
+function buildQueue(sel,repMap,fileMap,qs,qr){
+  var out=[];
+  sel.forEach(function(h){
+    var n=repMap[h]||1;
+    for(var r=1;r<=n;r++)for(var q=1;q<=4;q++){
+      if(!(qs&&qs[h]?qs[h][q]:true))continue;
+      var kn=(qr&&qr[h]&&qr[h][q])||1;
+      if(fileMap[key(h,q)])for(var k=1;k<=kn;k++)out.push({h:h,q:q,r:r,n:n,k:k,kn:kn});
+    }
+  });
+  return out;
+}
+function startPlay(){
+  var sel=orderedSel();
+  if(!sel.length){$('now').textContent='اختاري حزبًا واحدًا على الأقل';return}
+  if(!totalFiles()){$('now').textContent='اختاري ملفات الصوت أولًا';return}
+  queue=buildQueue(sel,reps,files,qsel,qrep);
+  if(!queue.length){$('now').textContent='لا توجد ملفات للأحزاب المحددة';return}
+  playing=true;go(0);
+}
+function go(i){
+  if(i>=queue.length){
+    if($('loop').checked&&queue.length){i=0}else{stopAll('انتهت القائمة');return}
+  }
+  qi=i;var e=queue[i],f=files[key(e.h,e.q)];
+  if(curURL){URL.revokeObjectURL(curURL);curURL=null}
+  var a=$('au');
+  if(f.rel){a.src=f.rel}else{curURL=URL.createObjectURL(f);a.src=curURL}
+  applySpeed();
+  var p=a.play();if(p&&p.catch)p.catch(function(){});
+  $('now').textContent='الحزب '+e.h+' - الربع '+e.q+' من 4';
+  $('sub').textContent=(e.n>1?'تكرار الحزب '+e.r+' من '+e.n+'  |  ':'')+(e.kn>1?'تكرار الربع '+e.k+' من '+e.kn+'  |  ':'')+'المقطع '+(i+1)+' من '+queue.length;
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'الحزب '+e.h+' - الربع '+e.q,artist:'الشيخ محمود خليل الحصري'})}catch(x){}}
+}
+function applySpeed(){
+  var a=$('au'),v=parseFloat($('speed').value)||1;
+  a.defaultPlaybackRate=v;a.playbackRate=v;
+  a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
+}
+function stopAll(msg){playing=false;qi=-1;$('au').pause();$('now').textContent=msg||'تم الإيقاف';$('sub').textContent=''}
+function jumpHizb(dir){
+  if(qi<0)return;
+  var e=queue[qi],i=qi;
+  if(dir>0){while(i<queue.length&&(queue[i].h===e.h&&queue[i].r===e.r))i++;go(i)}
+  else{
+    // start of current repeat; if already near start, go to previous repeat block
+    var s=qi;while(s>0&&queue[s-1].h===e.h&&queue[s-1].r===e.r)s--;
+    if(s===qi&&s>0){var t=s-1,hh=queue[t].h,rr=queue[t].r;while(t>0&&queue[t-1].h===hh&&queue[t-1].r===rr)t--;s=t}
+    go(s);
+  }
+}
+function init(){
+  build();load();
+  $('pickFiles').onclick=function(){$('fileIn').click()};
+  $('pickDir').onclick=function(){$('dirIn').click()};
+  $('fileIn').onchange=function(){ingest(this.files)};
+  $('dirIn').onchange=function(){ingest(this.files)};
+  $('addRange').onclick=function(){
+    var a=clampH($('from').value),b=clampH($('to').value);
+    if(a>b){var t=a;a=b;b=t}
+    for(var h=a;h<=b;h++)if(selected.indexOf(h)<0){selected.push(h);setAllQ(h,true)}
+    refresh();save();
+  };
+  $('all').onclick=function(){selected=[];for(var h=1;h<=60;h++){selected.push(h);setAllQ(h,true)}refresh();save()};
+  $('none').onclick=function(){selected=[];refresh();save()};
+  $('applyRep').onclick=function(){var v=clampRep($('allRep').value);$('allRep').value=v;for(var h=1;h<=60;h++)reps[h]=v;refresh();save()};
+  $('order').onchange=function(){refresh();save()};
+  $('loop').onchange=save;
+  $('speed').onchange=function(){applySpeed();save()};
+  applySpeed();
+  $('play').onclick=startPlay;
+  $('stop').onclick=function(){stopAll('تم الإيقاف')};
+  $('nextH').onclick=function(){jumpHizb(1)};
+  $('prevH').onclick=function(){jumpHizb(-1)};
+  $('au').addEventListener('error',function(){if(playing&&qi>=0&&$('au').getAttribute('src')){$('sub').textContent='تعذّر تشغيل هذا الملف، تم تخطيه';go(qi+1)}});
+  $('au').addEventListener('ended',function(){if(playing)go(qi+1)});
+  refresh();
+  $('clearStore').onclick=function(){
+    if(!DB)return;
+    try{var tx=DB.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=function(){files={};refresh();setStore('تم حذف الملفات المحفوظة.');$('clearStore').style.display='none'}}catch(e){}
+  };
+  startStorage();
+}
+var DB=null;
+function idbOpen(cb){
+  try{
+    var r=indexedDB.open('hizbAudio',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('f')};
+    r.onsuccess=function(){DB=r.result;cb(true)};
+    r.onerror=function(){cb(false)};
+    r.onblocked=function(){cb(false)};
+  }catch(e){cb(false)}
+}
+function setStore(msg,cls){$('store').textContent=msg;$('store').className=cls||'note'}
+function idbSave(list){
+  if(!DB){setStore('تعذّر حفظ الملفات في هذا المتصفح. ستحتاجين لاختيارها في كل مرة.','warn');return}
+  var done=0,fail=0,total=list.length;
+  setStore('جارٍ الحفظ في المتصفح... 0 من '+total);
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  var i=0;
+  (function next(){
+    if(i>=total){
+      setStore(fail?('تم حفظ '+done+' ملف، وفشل '+fail+'. قد تكون المساحة غير كافية.'):('تم حفظ '+done+' ملف في المتصفح. المرة القادمة لن تحتاجي لاختيارها.'),fail?'warn':'note');
+      $('clearStore').style.display='';return;
+    }
+    var it=list[i++];
+    try{
+      var tx=DB.transaction('f','readwrite');
+      tx.objectStore('f').put(it[1],it[0]);
+      tx.oncomplete=function(){done++;if(done%10===0)setStore('جارٍ الحفظ في المتصفح... '+done+' من '+total);next()};
+      tx.onerror=tx.onabort=function(){fail++;next()};
+    }catch(e){fail++;next()}
+  })();
+}
+function idbLoad(cb){
+  if(!DB){cb(0);return}
+  try{
+    var n=0,tx=DB.transaction('f','readonly'),c=tx.objectStore('f').openCursor();
+    c.onsuccess=function(){var cur=c.result;if(cur){var k=cur.key,v=cur.value;if(v&&!files[k]){files[k]=v;n++}cur.continue()}};
+    tx.oncomplete=function(){cb(n)};
+    tx.onerror=tx.onabort=function(){cb(n)};
+  }catch(e){cb(0)}
+}
+function probeRel(cb){
+  var a=new Audio(),done=false;
+  function fin(ok){if(done)return;done=true;a.removeAttribute('src');cb(ok)}
+  a.preload='metadata';
+  a.onloadedmetadata=function(){fin(true)};
+  a.onerror=function(){fin(false)};
+  setTimeout(function(){fin(false)},2500);
+  try{a.src='P01H01Q1.mp3'}catch(e){fin(false)}
+}
+function startStorage(){
+  idbOpen(function(ok){
+    if(!ok){setStore('الحفظ في المتصفح غير متاح هنا. اختاري الملفات في كل مرة.','warn')}
+    idbLoad(function(n){
+      if(n){refresh();setStore('تم تحميل '+n+' ملف من المتصفح. لا حاجة لاختيار الملفات.');$('clearStore').style.display=''}
+      else if(ok){setStore('لا توجد ملفات محفوظة بعد. اختاريها مرة واحدة.')}
+      if(totalFiles()<240){
+        probeRel(function(rel){
+          if(!rel)return;
+          for(var h=1;h<=60;h++)for(var q=1;q<=4;q++){var k=key(h,q);if(!files[k])files[k]={rel:'P'+pad(Math.ceil(h/2))+'H'+pad(h)+'Q'+q+'.mp3'}}
+          refresh();setStore('تم العثور على الملفات بجوار هذه الصفحة تلقائيًا.');
+        });
+      }
+    });
+  });
+}
+function clampH(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,60)}
+init();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
