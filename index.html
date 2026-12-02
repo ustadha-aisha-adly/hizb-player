@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -104,71 +104,77 @@ select{max-width:100%}
  #bar .row button{min-height:46px}
  #sub:empty{display:none}
 }
+#lang{margin-inline-start:auto;min-width:58px;padding:4px 12px;font-size:16px}
+[dir=ltr] #side{right:auto;left:0;transform:translateX(-100%)}
+[dir=ltr] body.menu #side{transform:none}
+[dir=ltr] .nav{text-align:left}
+[dir=ltr] .nav .badge{margin-right:0;margin-left:auto}
+@media(min-width:900px){[dir=ltr] #side{transform:none}[dir=ltr] main{margin-right:0;margin-left:270px}[dir=ltr] #bar{right:0;left:270px}}
 </style>
 </head>
 <body>
 <aside id="side">
-<div class="brand">🌸 مشغّل الأحزاب<small>القرآن الكريم - الشيخ الحصري</small></div>
-<div class="navh">القائمة</div>
-<button class="nav on" data-v="pick">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
-<button class="nav" data-v="files">📁 الملفات والنسخة</button>
-<button class="nav" data-v="opts">⚙️ خيارات التشغيل</button>
-<div class="navh">الصوت بالأسفل دائمًا ▶</div>
+<div class="brand" data-en="🌸 Hizb Player<small>The Holy Quran - Sheikh Al-Husary</small>">🌸 مشغّل الأحزاب<small>القرآن الكريم - الشيخ الحصري</small></div>
+<div class="navh" data-en="Menu">القائمة</div>
+<button class="nav on" data-v="pick" data-en="✅ Choose hizbs <span class='badge' id='navCnt'></span>">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
+<button class="nav" data-v="files" data-en="📁 Files & version">📁 الملفات والنسخة</button>
+<button class="nav" data-v="opts" data-en="⚙️ Play options">⚙️ خيارات التشغيل</button>
+<div class="navh" data-en="The player is always at the bottom ▶">الصوت بالأسفل دائمًا ▶</div>
 </aside>
 <div id="scrim"></div>
 <main>
-<div class="topbar"><button id="menu" aria-label="القائمة">☰</button><b>مشغّل أحزاب الحصري</b></div>
+<div class="topbar"><button id="menu" aria-label="القائمة">☰</button><b data-en="Al-Husary Hizb Player">مشغّل أحزاب الحصري</b><button id="lang" class="sec" type="button">AR</button></div>
 <div class="hero">
-<h1>القرآن الكريم بالأحزاب</h1>
-<p>بصوت الشيخ محمود خليل الحصري. يعمل بدون إنترنت، والملفات تبقى على جهازك.</p>
-<div class="stats"><span class="stat"><b id="stSel">0</b> حزب مختار</span><span class="stat"><b id="stFiles">0</b> ملف محفوظ</span></div>
+<h1 data-en="The Holy Quran by Hizb">القرآن الكريم بالأحزاب</h1>
+<p data-en="Recited by Sheikh Mahmoud Khalil Al-Husary. Works offline, and the files stay on your device.">بصوت الشيخ محمود خليل الحصري. يعمل بدون إنترنت، والملفات تبقى على جهازك.</p>
+<div class="stats"><span class="stat" data-en="<b id='stSel'>0</b> hizbs selected"><b id="stSel">0</b> حزب مختار</span><span class="stat" data-en="<b id='stFiles'>0</b> saved files"><b id="stFiles">0</b> ملف محفوظ</span></div>
 </div>
 
 <section id="v-pick" class="view">
-<h2>اختيار الأحزاب</h2>
-<div class="card2" style="margin-top:0"><label>النسخة:<br>
+<h2 data-en="Choose hizbs">اختيار الأحزاب</h2>
+<div class="card2" style="margin-top:0"><label><span data-en="Version:">النسخة:</span><br>
 <select id="setSel"><option value="a">النسخة الأولى</option><option value="q">نسخة قصر المنفصل</option></select></label></div>
-<p id="qnote" class="warn" style="display:none;font-size:14px">تنبيه: هذه النسخة من رفع شخص على archive.org ووصفه فيه أنها «حفص مع قصر المنفصل بصوت الحصري». لم يتحقق منها أحد هنا، فالتقسيم والصوت وطول المد حسب كلام الرافع فقط. جودتها منخفضة (16 كيلوبت) لكنها صغيرة الحجم.</p>
-<div class="steps">اضغطي على الحزب لتحديده (بأي ترتيب)، أو على ربع ١ ٢ ٣ ٤ لأرباع معينة، ثم ▶ تشغيل.</div>
-<div class="row"><button id="all" class="sec">تحديد الكل</button><button id="none" class="sec">مسح التحديد</button></div>
-<div class="row">اذهبي إلى حزب <input id="jump" type="number" min="1" max="60" placeholder="١-٦٠"><button id="jumpGo" class="sec" style="flex:0 0 auto">اذهب</button></div>
+<p id="qnote" class="warn" style="display:none;font-size:14px" data-en="Note: this version was uploaded by a private person on archive.org, described there as &quot;Hafs with qasr al-munfasil by Al-Husary&quot;. Nobody here has verified it, so the split, the voice and the madd length are the uploader's word only. Quality is low (16 kbps) but the files are small.">تنبيه: هذه النسخة من رفع شخص على archive.org ووصفه فيه أنها «حفص مع قصر المنفصل بصوت الحصري». لم يتحقق منها أحد هنا، فالتقسيم والصوت وطول المد حسب كلام الرافع فقط. جودتها منخفضة (16 كيلوبت) لكنها صغيرة الحجم.</p>
+<div class="steps" data-en="Tap a hizb to select it (any order), or tap Q1 Q2 Q3 Q4 for single quarters, then press ▶ Play.">اضغطي على الحزب لتحديده (بأي ترتيب)، أو على ربع ١ ٢ ٣ ٤ لأرباع معينة، ثم ▶ تشغيل.</div>
+<div class="row"><button id="all" class="sec" data-en="Select all">تحديد الكل</button><button id="none" class="sec" data-en="Clear selection">مسح التحديد</button></div>
+<div class="row"><span data-en="Go to hizb">اذهبي إلى حزب</span> <input id="jump" type="number" min="1" max="60" placeholder="1-60"><button id="jumpGo" class="sec" style="flex:0 0 auto" data-en="Go">اذهب</button></div>
 <div id="summary"></div>
 <div id="grid"></div>
 </section>
 
 <section id="v-files" class="view" hidden>
-<h2>الملفات والنسخة</h2>
-<p class="note">بعد تحميل المصحف وفك الضغط، اضغطي «اختيار الملفات» واختاري كل ملفات mp3 (أسماؤها مثل <bdi>P01H01Q1.mp3</bdi> أي الحزب ١ الربع ١). يمكنك اختيار المجلد كله. ملفات نسخة قصر المنفصل (أسماؤها مثل <bdi>D-ph-p01H01Q01.mp3</bdi>) تُحفظ تلقائيًا كنسخة ثانية منفصلة ولا تمسّ النسخة الأولى. تُحفظ الملفات في المتصفح بعد أول اختيار.</p>
-<div class="row"><button id="pickFiles">📂 اختيار الملفات</button><button id="pickDir" class="sec">📁 اختيار مجلد</button></div>
+<h2 data-en="Files & version">الملفات والنسخة</h2>
+<p class="note" data-en="After downloading the Quran and unzipping it, tap &quot;Choose files&quot; and select all the mp3 files (named like <bdi>P01H01Q1.mp3</bdi>, meaning hizb 1, quarter 1). You can also choose the whole folder. Files of the qasr al-munfasil version (named like <bdi>D-ph-p01H01Q01.mp3</bdi>) are saved automatically as a separate second version and do not touch the first one. Files are kept in the browser after the first choice.">بعد تحميل المصحف وفك الضغط، اضغطي «اختيار الملفات» واختاري كل ملفات mp3 (أسماؤها مثل <bdi>P01H01Q1.mp3</bdi> أي الحزب ١ الربع ١). يمكنك اختيار المجلد كله. ملفات نسخة قصر المنفصل (أسماؤها مثل <bdi>D-ph-p01H01Q01.mp3</bdi>) تُحفظ تلقائيًا كنسخة ثانية منفصلة ولا تمسّ النسخة الأولى. تُحفظ الملفات في المتصفح بعد أول اختيار.</p>
+<div class="row"><button id="pickFiles" data-en="📂 Choose files">📂 اختيار الملفات</button><button id="pickDir" class="sec" data-en="📁 Choose folder">📁 اختيار مجلد</button></div>
 <input id="fileIn" type="file" accept="audio/*,.mp3,.ogg" multiple hidden>
 <input id="dirIn" type="file" webkitdirectory multiple hidden>
-<div id="found" class="note">لم يتم اختيار ملفات بعد.</div>
+<div id="found" class="note"></div>
 <div id="store" class="note"></div>
-<div class="row"><button id="clearStore" class="sec" style="display:none">حذف الملفات المحفوظة (النسختين)</button></div>
+<div class="row"><button id="clearStore" class="sec" style="display:none" data-en="Delete saved files (both versions)">حذف الملفات المحفوظة (النسختين)</button></div>
 </section>
 
 <section id="v-opts" class="view" hidden>
-<h2>خيارات التشغيل</h2>
-<div class="card2"><label>ترتيب التشغيل:<br>
-<select id="order" style="width:100%"><option value="pick">حسب ترتيب ما اخترتِه (الأول فالثاني...)</option><option value="num">حسب رقم الحزب (من الأصغر للأكبر)</option></select></label></div>
-<div class="card2"><label><input id="loop" type="checkbox" style="width:24px;height:24px;vertical-align:middle"> إعادة القائمة كلها بعد الانتهاء</label></div>
-<div class="card2 row" style="margin:10px 0">تكرار كل حزب <input id="allRep" type="number" min="1" max="99" value="1"><button id="applyRep" class="sec" style="flex:0 0 auto">تطبيق على الكل</button></div>
-<details class="card2"><summary class="note">اختيار سريع لمجموعة متتالية (اختياري)</summary>
-<div class="row">من حزب <input id="from" type="number" min="1" max="60" value="1"> إلى <input id="to" type="number" min="1" max="60" value="2"><button id="addRange" class="sec" style="flex:0 0 auto">إضافة</button></div></details>
-<p class="note">السرعة وأزرار التشغيل في الشريط السفلي.</p>
+<h2 data-en="Play options">خيارات التشغيل</h2>
+<div class="card2"><label><span data-en="Play order:">ترتيب التشغيل:</span><br>
+<select id="order" style="width:100%"><option value="pick" data-en="In the order I ticked (first, second...)">حسب ترتيب ما اخترتِه (الأول فالثاني...)</option><option value="num" data-en="By hizb number (smallest first)">حسب رقم الحزب (من الأصغر للأكبر)</option></select></label></div>
+<div class="card2"><label><input id="loop" type="checkbox" style="width:24px;height:24px;vertical-align:middle"> <span data-en="Repeat the whole list when it ends">إعادة القائمة كلها بعد الانتهاء</span></label></div>
+<div class="card2 row" style="margin:10px 0"><span data-en="Repeat every hizb">تكرار كل حزب</span> <input id="allRep" type="number" min="1" max="99" value="1"><button id="applyRep" class="sec" style="flex:0 0 auto" data-en="Apply to all">تطبيق على الكل</button></div>
+<details class="card2"><summary class="note" data-en="Quick pick of a consecutive range (optional)">اختيار سريع لمجموعة متتالية (اختياري)</summary>
+<div class="row"><span data-en="From hizb">من حزب</span> <input id="from" type="number" min="1" max="60" value="1"> <span data-en="to">إلى</span> <input id="to" type="number" min="1" max="60" value="2"><button id="addRange" class="sec" style="flex:0 0 auto" data-en="Add">إضافة</button></div></details>
+<p class="note" data-en="Speed and play buttons are in the bottom bar.">السرعة وأزرار التشغيل في الشريط السفلي.</p>
 </section>
 </main>
 
 <div id="bar">
-<div id="now">لم يبدأ التشغيل</div>
+<div id="now" data-en="Not started">لم يبدأ التشغيل</div>
 <div id="sub"></div>
 <audio id="au" controls></audio>
 <div class="row">
 <button id="prevH" class="sec" aria-label="السابق">⏮</button>
-<button id="play">▶ تشغيل</button>
+<button id="play" data-en="▶ Play">▶ تشغيل</button>
 <button id="nextH" class="sec" aria-label="التالي">⏭</button>
 <button id="stop" class="sec" aria-label="إيقاف">⏹</button>
-<span id="spd">السرعة <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></span>
+<span id="spd"><span data-en="Speed">السرعة</span> <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></span>
 </div>
 </div>
 <script>
@@ -176,6 +182,18 @@ var SIZES=[9.6, 10.0, 10.1, 10.6, 9.4, 10.4, 10.8, 9.7, 8.4, 9.7, 10.0, 9.7, 10.
 var sets={a:{},q:{}},cur='a',files=sets.a;            // key "H01Q1" -> File
 var selected=[];         // hizb numbers in pick order
 var reps={}, qsel={}, qrep={};             // hizb -> repeat count
+var lang=(function(){try{return localStorage.getItem('hizbLang')||'en'}catch(e){return 'en'}})();
+function L(ar,en){return lang==='ar'?ar:en}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'?'rtl':'ltr');
+  document.title=L('مشغّل أحزاب القرآن - الحصري','Husary Hizb Player');
+  var els=document.querySelectorAll('[data-en]');
+  for(var i=0;i<els.length;i++){var e=els[i];if(e.getAttribute('data-ar')===null)e.setAttribute('data-ar',e.innerHTML);e.innerHTML=(lang==='ar'?e.getAttribute('data-ar'):e.getAttribute('data-en'))}
+  $('lang').textContent=(lang==='ar'?'EN':'AR');
+  $('jump').placeholder=L('١-٦٠','1-60');
+  if(playing===false&&qi<0&&$('now').getAttribute('data-en')!==null){}
+  if(typeof rebuildLabels==='function')rebuildLabels();
+}
 var failIdx=-1,skipNote='';
 var queue=[], qi=-1, curURL=null, playing=false;
 function $(i){return document.getElementById(i)}
@@ -210,16 +228,16 @@ function build(){
   var g=$('grid');g.innerHTML='';
   for(var h=1;h<=60;h++){
     (function(h){
-      if(h%2===1){var j=document.createElement('div');j.className='jz';j.textContent='الجزء '+Math.ceil(h/2);g.appendChild(j)}
+      if(h%2===1){var j=document.createElement('div');j.className='jz';j.textContent=L('الجزء ','Juz ')+Math.ceil(h/2);j.className='jz';j.id='jz'+h;g.appendChild(j)}
       var d=document.createElement('div');d.className='h';d.id='h'+h;
-      d.innerHTML='<div class="hd"><span class="ord"></span><input type="checkbox" tabindex="-1" aria-label="حزب '+h+'"><div class="t">الحزب '+h+'<small></small></div><label class="rep">تكرار <input type="number" min="1" max="99" value="1"></label></div><div class="cq"></div><button class="ex" type="button">تكرار كل ربع ▾</button><div class="qs"></div>';
+      d.innerHTML='<div class="hd"><span class="ord"></span><input type="checkbox" tabindex="-1" aria-label="hizb '+h+'"><div class="t"><span class="hn"></span><small></small></div><label class="rep"><span class="rl"></span> <input type="number" min="1" max="99" value="1"></label></div><div class="cq"></div><button class="ex" type="button"></button><div class="qs"></div>';
       var qs=d.querySelector('.qs'),cq=d.querySelector('.cq');
       for(var q=1;q<=4;q++){(function(q){
-        var c=document.createElement('button');c.type='button';c.className='qc';c.id='c'+h+'_'+q;c.textContent='ربع '+q;
+        var c=document.createElement('button');c.type='button';c.className='qc';c.id='c'+h+'_'+q;c.textContent='';
         c.onclick=function(){toggleQ(h,q,!(selected.indexOf(h)>=0&&qOn(h,q)))};
         cq.appendChild(c);
         var r=document.createElement('div');r.className='qr';r.id='q'+h+'_'+q;
-        r.innerHTML='<input type="checkbox" aria-label="حزب '+h+' ربع '+q+'"><span class="qt">الربع '+q+'</span><span class="note">×</span><input type="number" min="1" max="99" value="1">';
+        r.innerHTML='<input type="checkbox" aria-label="hizb '+h+' quarter '+q+'"><span class="qt"></span><span class="note">×</span><input type="number" min="1" max="99" value="1">';
         r.querySelector('input[type=checkbox]').onchange=function(){toggleQ(h,q,this.checked)};
         r.querySelector('input[type=number]').onchange=function(){setQrep(h,q,this.value)};
         qs.appendChild(r);
@@ -276,27 +294,29 @@ function refresh(){
     var cnt=0;for(var q2=1;q2<=4;q2++)if(sel&&qOn(h,q2))cnt++;
     for(var q3=1;q3<=4;q3++){var cc=$('c'+h+'_'+q3);cc.classList.toggle('on',sel&&qOn(h,q3));cc.classList.toggle('miss',totalFiles()>0&&!files[key(h,q3)])}
     var sm=d.querySelector('small');
-    sm.textContent='الجزء '+Math.ceil(h/2)+' - '+SIZES[h-1]+' ميجا'+(totalFiles()>0&&c<4?' - ناقص ('+c+' من 4)':'');
+    sm.textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' - '+SIZES[h-1]+L(' ميجا',' MB')+(totalFiles()>0&&c<4?L(' - ناقص ('+c+' من 4)',' - missing ('+c+' of 4)'):'');
+    d.querySelector('.hn').textContent=L('الحزب ','Hizb ')+h;d.querySelector('.rl').textContent=L('تكرار','Repeat');d.querySelector('.ex').textContent=L('تكرار كل ربع ▾','Repeat each quarter ▾');
+    for(var q4=1;q4<=4;q4++){$('c'+h+'_'+q4).textContent=L('ربع '+q4,'Q'+q4);$('q'+h+'_'+q4).querySelector('.qt').textContent=L('الربع '+q4,'Quarter '+q4)}
   }
   var sm2=$('summary');
   if(sm2){
-    if(!os.length){sm2.textContent='لم تختاري شيئًا بعد.'}
+    if(!os.length){sm2.textContent=L('لم تختاري شيئًا بعد.','Nothing selected yet.')}
     else{
       var parts=os.map(function(h){
         var c=0;for(var q=1;q<=4;q++)if(qOn(h,q))c++;
-        return 'حزب '+h+(c<4?' ('+c+' من 4 أرباع)':'')+((reps[h]||1)>1?' ×'+reps[h]:'');
+        return L('حزب ','Hizb ')+h+(c<4?L(' ('+c+' من 4 أرباع)',' ('+c+' of 4 quarters)'):'')+((reps[h]||1)>1?' ×'+reps[h]:'');
       });
-      sm2.textContent='سيُشغَّل ('+os.length+'): '+parts.join(' ← ');
+      sm2.textContent=L('سيُشغَّل (','Will play (')+os.length+'): '+parts.join(lang==='ar'?' ← ':' → ');
     }
   }
   var na=Object.keys(sets.a).length,nq=Object.keys(sets.q).length;
-  $('setSel').options[0].textContent='النسخة الأولى - حفص (عندك '+na+' من 240)';
-  $('setSel').options[1].textContent='نسخة قصر المنفصل - غير موثّقة (عندك '+nq+' من 240)';
+  $('setSel').options[0].textContent=L('النسخة الأولى - حفص (عندك '+na+' من 240)','First version - Hafs (you have '+na+' of 240)');
+  $('setSel').options[1].textContent=L('نسخة قصر المنفصل - غير موثّقة (عندك '+nq+' من 240)','Qasr al-munfasil version - unverified (you have '+nq+' of 240)');
   $('qnote').style.display=(cur==='q')?'':'none';
   var t=totalFiles();
   $('stSel').textContent=os.length;$('stFiles').textContent=na+nq;
   var nc=$('navCnt');nc.textContent=os.length;nc.classList.toggle('show',os.length>0);
-  $('found').textContent=t?('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':'')):(cur==='q'?'لم يتم اختيار ملفات هذه النسخة بعد (D-ph-...).':'لم يتم اختيار ملفات بعد.');
+  $('found').textContent=t?(L('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':''),'Found '+t+' of 240 files.'+(t<240?' Hizbs with missing files look faded.':''))):(cur==='q'?L('لم يتم اختيار ملفات هذه النسخة بعد (D-ph-...).','No files chosen for this version yet (D-ph-...).'):L('لم يتم اختيار ملفات بعد.','No files chosen yet.'));
   $('found').className=(t&&t<240)?'warn':'note';
 }
 function save(){try{localStorage.setItem('hizbSel',JSON.stringify({set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
@@ -317,15 +337,15 @@ function buildQueue(sel,repMap,fileMap,qs,qr){
 }
 function startPlay(){
   var sel=orderedSel();
-  if(!sel.length){$('now').textContent='اختاري حزبًا واحدًا على الأقل';return}
-  if(!totalFiles()){$('now').textContent='اختاري ملفات الصوت أولًا';return}
+  if(!sel.length){$('now').textContent=L('اختاري حزبًا واحدًا على الأقل','Select at least one hizb');return}
+  if(!totalFiles()){$('now').textContent=L('اختاري ملفات الصوت أولًا','Choose the audio files first');return}
   queue=buildQueue(sel,reps,files,qsel,qrep);
-  if(!queue.length){$('now').textContent='لا توجد ملفات للأحزاب المحددة';return}
+  if(!queue.length){$('now').textContent=L('لا توجد ملفات للأحزاب المحددة','No files for the selected hizbs');return}
   playing=true;go(0);
 }
 function go(i){
   if(i>=queue.length){
-    if($('loop').checked&&queue.length){i=0}else{stopAll('انتهت القائمة');return}
+    if($('loop').checked&&queue.length){i=0}else{stopAll(L('انتهت القائمة','List finished'));return}
   }
   qi=i;var e=queue[i],f=files[key(e.h,e.q)];
   var oldURL=curURL;curURL=null;
@@ -334,16 +354,16 @@ function go(i){
   if(oldURL){setTimeout(function(){try{URL.revokeObjectURL(oldURL)}catch(x){}},3000)}
   applySpeed();
   var p=a.play();if(p&&p.catch)p.catch(function(){});
-  $('now').textContent=(cur==='q'?'[قصر] ':'')+'الحزب '+e.h+' - الربع '+e.q+' من 4';
-  $('sub').textContent=(e.n>1?'تكرار الحزب '+e.r+' من '+e.n+'  |  ':'')+(e.kn>1?'تكرار الربع '+e.k+' من '+e.kn+'  |  ':'')+'المقطع '+(i+1)+' من '+queue.length+(skipNote?'  |  '+skipNote:'');skipNote='';
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'الحزب '+e.h+' - الربع '+e.q,artist:'الشيخ محمود خليل الحصري'})}catch(x){}}
+  $('now').textContent=(cur==='q'?L('[قصر] ','[Qasr] '):'')+L('الحزب '+e.h+' - الربع '+e.q+' من 4','Hizb '+e.h+' - Quarter '+e.q+' of 4');
+  $('sub').textContent=(e.n>1?L('تكرار الحزب '+e.r+' من '+e.n,'Hizb repeat '+e.r+' of '+e.n)+'  |  ':'')+(e.kn>1?L('تكرار الربع '+e.k+' من '+e.kn,'Quarter repeat '+e.k+' of '+e.kn)+'  |  ':'')+L('المقطع '+(i+1)+' من '+queue.length,'Clip '+(i+1)+' of '+queue.length)+(skipNote?'  |  '+skipNote:'');skipNote='';
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:L('الحزب '+e.h+' - الربع '+e.q,'Hizb '+e.h+' - Quarter '+e.q),artist:L('الشيخ محمود خليل الحصري','Sheikh Mahmoud Khalil Al-Husary')})}catch(x){}}
 }
 function applySpeed(){
   var a=$('au'),v=parseFloat($('speed').value)||1;
   a.defaultPlaybackRate=v;a.playbackRate=v;
   a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
 }
-function stopAll(msg){playing=false;qi=-1;$('au').pause();$('now').textContent=msg||'تم الإيقاف';$('sub').textContent=''}
+function stopAll(msg){playing=false;qi=-1;$('au').pause();$('now').textContent=msg||L('تم الإيقاف','Stopped');$('sub').textContent=''}
 function jumpHizb(dir){
   if(qi<0)return;
   var e=queue[qi],i=qi;
@@ -356,14 +376,15 @@ function jumpHizb(dir){
   }
 }
 function init(){
-  build();load();
+  applyLang();build();load();
+  $('lang').onclick=function(){lang=(lang==='ar'?'en':'ar');try{localStorage.setItem('hizbLang',lang)}catch(e){};applyLang();refresh()};
   $('menu').onclick=function(){document.body.classList.toggle('menu')};
   $('scrim').onclick=function(){document.body.classList.remove('menu')};
   var navs=document.querySelectorAll('.nav');
   for(var ni=0;ni<navs.length;ni++)navs[ni].onclick=function(){showView(this.getAttribute('data-v'))};
   $('jumpGo').onclick=function(){var h=clampH($('jump').value),el=$('h'+h);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('open');setTimeout(function(){el.classList.remove('open')},0)}};
   try{var jj=JSON.parse(localStorage.getItem('hizbSel')||'null');if(jj&&jj.set&&sets[jj.set]){cur=jj.set;files=sets[cur];$('setSel').value=cur}}catch(e){}
-  $('setSel').onchange=function(){cur=this.value;files=sets[cur];stopAll('تم تغيير النسخة');refresh();save()};
+  $('setSel').onchange=function(){cur=this.value;files=sets[cur];stopAll(L('تم تغيير النسخة','Version changed'));refresh();save()};
   $('pickFiles').onclick=function(){$('fileIn').click()};
   $('pickDir').onclick=function(){$('dirIn').click()};
   $('fileIn').onchange=function(){ingest(this.files)};
@@ -382,7 +403,7 @@ function init(){
   $('speed').onchange=function(){applySpeed();save()};
   applySpeed();
   $('play').onclick=startPlay;
-  $('stop').onclick=function(){stopAll('تم الإيقاف')};
+  $('stop').onclick=function(){stopAll(L('تم الإيقاف','Stopped'))};
   $('nextH').onclick=function(){jumpHizb(1)};
   $('prevH').onclick=function(){jumpHizb(-1)};
   $('au').addEventListener('playing',function(){failIdx=-1});
@@ -391,13 +412,13 @@ function init(){
     if(!playing||qi<0||!a.getAttribute('src'))return;
     if(er&&er.code===1)return;
     if(failIdx!==qi){failIdx=qi;var i0=qi;setTimeout(function(){if(playing&&qi===i0)go(i0)},300);return}
-    failIdx=-1;var e=queue[qi];skipNote='تعذّر تشغيل حزب '+e.h+' ربع '+e.q+' وتم تخطيه';go(qi+1);
+    failIdx=-1;var e=queue[qi];skipNote=L('تعذّر تشغيل حزب '+e.h+' ربع '+e.q+' وتم تخطيه','Could not play hizb '+e.h+' quarter '+e.q+', skipped it');go(qi+1);
   });
   $('au').addEventListener('ended',function(){if(playing)go(qi+1)});
   refresh();
   $('clearStore').onclick=function(){
     if(!DB)return;
-    try{var tx=DB.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=function(){sets.a={};sets.q={};files=sets[cur];refresh();setStore('تم حذف الملفات المحفوظة.');$('clearStore').style.display='none'}}catch(e){}
+    try{var tx=DB.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=function(){sets.a={};sets.q={};files=sets[cur];refresh();setStore(L('تم حذف الملفات المحفوظة.','Saved files deleted.'));$('clearStore').style.display='none'}}catch(e){}
   };
   startStorage();
 }
@@ -413,21 +434,21 @@ function idbOpen(cb){
 }
 function setStore(msg,cls){$('store').textContent=msg;$('store').className=cls||'note'}
 function idbSave(list){
-  if(!DB){setStore('تعذّر حفظ الملفات في هذا المتصفح. ستحتاجين لاختيارها في كل مرة.','warn');return}
+  if(!DB){setStore(L('تعذّر حفظ الملفات في هذا المتصفح. ستحتاجين لاختيارها في كل مرة.','Could not save files in this browser. You will need to choose them every time.'),'warn');return}
   var done=0,fail=0,total=list.length;
-  setStore('جارٍ الحفظ في المتصفح... 0 من '+total);
+  setStore(L('جارٍ الحفظ في المتصفح... 0 من ','Saving in the browser... 0 of ')+total);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   var i=0;
   (function next(){
     if(i>=total){
-      setStore(fail?('تم حفظ '+done+' ملف، وفشل '+fail+'. قد تكون المساحة غير كافية.'):('تم حفظ '+done+' ملف في المتصفح. المرة القادمة لن تحتاجي لاختيارها.'),fail?'warn':'note');
+      setStore(fail?L('تم حفظ '+done+' ملف، وفشل '+fail+'. قد تكون المساحة غير كافية.','Saved '+done+' files, '+fail+' failed. There may not be enough space.'):L('تم حفظ '+done+' ملف في المتصفح. المرة القادمة لن تحتاجي لاختيارها.','Saved '+done+' files in the browser. Next time you will not need to choose them.'),fail?'warn':'note');
       $('clearStore').style.display='';return;
     }
     var it=list[i++];
     try{
       var tx=DB.transaction('f','readwrite');
       tx.objectStore('f').put(it[1],it[0]);
-      tx.oncomplete=function(){done++;if(done%10===0)setStore('جارٍ الحفظ في المتصفح... '+done+' من '+total);next()};
+      tx.oncomplete=function(){done++;if(done%10===0)setStore(L('جارٍ الحفظ في المتصفح... '+done+' من '+total,'Saving in the browser... '+done+' of '+total));next()};
       tx.onerror=tx.onabort=function(){fail++;next()};
     }catch(e){fail++;next()}
   })();
@@ -452,16 +473,16 @@ function probeRel(cb){
 }
 function startStorage(){
   idbOpen(function(ok){
-    if(!ok){setStore('الحفظ في المتصفح غير متاح هنا. اختاري الملفات في كل مرة.','warn')}
+    if(!ok){setStore(L('الحفظ في المتصفح غير متاح هنا. اختاري الملفات في كل مرة.','Saving in the browser is not available here. Choose the files every time.'),'warn')}
     idbLoad(function(n){
-      if(n){refresh();setStore('تم تحميل '+n+' ملف من المتصفح. لا حاجة لاختيار الملفات.');$('clearStore').style.display=''}
-      else if(ok){setStore('لا توجد ملفات محفوظة بعد. اختاريها مرة واحدة.')}
+      if(n){refresh();setStore(L('تم تحميل '+n+' ملف من المتصفح. لا حاجة لاختيار الملفات.','Loaded '+n+' files from the browser. No need to choose files.'));$('clearStore').style.display=''}
+      else if(ok){setStore(L('لا توجد ملفات محفوظة بعد. اختاريها مرة واحدة.','No saved files yet. Choose them once.'))}
       if(totalFiles()===0)showView('files');
       if(Object.keys(sets.a).length<240){
         probeRel(function(rel){
           if(!rel)return;
           for(var h=1;h<=60;h++)for(var q=1;q<=4;q++){var k=key(h,q);if(!sets.a[k])sets.a[k]={rel:'P'+pad(Math.ceil(h/2))+'H'+pad(h)+'Q'+q+'.mp3'}}
-          refresh();setStore('تم العثور على الملفات بجوار هذه الصفحة تلقائيًا.');
+          refresh();setStore(L('تم العثور على الملفات بجوار هذه الصفحة تلقائيًا.','Found the files next to this page automatically.'));
         });
       }
     });
