@@ -110,15 +110,35 @@ select{max-width:100%}
 [dir=ltr] .nav{text-align:left}
 [dir=ltr] .nav .badge{margin-right:0;margin-left:auto}
 @media(min-width:900px){[dir=ltr] #side{transform:none}[dir=ltr] main{margin-right:0;margin-left:270px}[dir=ltr] #bar{right:0;left:270px}}
+#sideList{padding:0 4px 20px}
+#sideList .si{background:rgba(255,255,255,.18);border-radius:10px;padding:6px 8px;margin:4px 0;font-size:14px;display:flex;align-items:center;gap:6px}
+#sideList .si b{background:var(--yel);color:#4a3600;border-radius:99px;min-width:24px;text-align:center;font-size:13px}
+#sideList .si span{flex:1}
+#sideList .none{font-size:14px;opacity:.9;padding:4px 8px}
+.li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--pink);border-radius:16px;padding:8px 10px;margin:8px 0}
+.li .n{background:var(--yel);color:#4a3600;border-radius:99px;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.li .tx{flex:1;font-size:17px;font-weight:700}
+.li .tx small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.li button{min-height:40px;padding:2px 12px;background:#fff;color:#b4531a;border:2px solid var(--pink);font-size:20px}
+.cfrow{margin-top:6px}
+.cfb{width:100%;min-height:44px}
+.h.done .cq,.h.done .ex,.h.done .qs{display:none}
+.h:not(.sel) .cfrow{display:none}
+.h.done .cfb{background:#fff;color:var(--teal2);border:2px solid var(--teal)}
+.okb{display:inline-block;background:var(--teal);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+.wnb{display:inline-block;background:var(--yel);color:#4a3600;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
 <aside id="side">
 <div class="brand" data-en="🌸 Hizb Player<small>The Holy Quran - Sheikh Al-Husary</small>">🌸 مشغّل الأحزاب<small>القرآن الكريم - الشيخ الحصري</small></div>
 <div class="navh" data-en="Menu">القائمة</div>
-<button class="nav on" data-v="pick" data-en="✅ Choose hizbs <span class='badge' id='navCnt'></span>">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
+<button class="nav on" data-v="home" data-en="🏠 Home">🏠 الرئيسية</button>
+<button class="nav" data-v="pick" data-en="✅ Choose hizbs <span class='badge' id='navCnt'></span>">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
 <button class="nav" data-v="files" data-en="📁 Files & version">📁 الملفات والنسخة</button>
 <button class="nav" data-v="opts" data-en="⚙️ Play options">⚙️ خيارات التشغيل</button>
+<div class="navh" id="sideHead">My list</div>
+<div id="sideList"></div>
 <div class="navh" data-en="The player is always at the bottom ▶">الصوت بالأسفل دائمًا ▶</div>
 </aside>
 <div id="scrim"></div>
@@ -130,7 +150,15 @@ select{max-width:100%}
 <div class="stats"><span class="stat" data-en="<b id='stSel'>0</b> hizbs selected"><b id="stSel">0</b> حزب مختار</span><span class="stat" data-en="<b id='stFiles'>0</b> saved files"><b id="stFiles">0</b> ملف محفوظ</span></div>
 </div>
 
-<section id="v-pick" class="view">
+<section id="v-home" class="view">
+<h2 data-en="My list">قائمتي</h2>
+<div id="listState" class="note"></div>
+<div id="myList"></div>
+<div class="row"><button id="editList" class="sec" data-en="✎ Edit my list">✎ تعديل قائمتي</button></div>
+<p class="note" data-en="Everything else (choosing hizbs, files, options) is in the ☰ menu. The player is at the bottom.">باقي الأشياء في القائمة ☰ والمشغّل بالأسفل.</p>
+</section>
+
+<section id="v-pick" class="view" hidden>
 <h2 data-en="Choose hizbs">اختيار الأحزاب</h2>
 <div class="card2" style="margin-top:0"><label><span data-en="Version:">النسخة:</span><br>
 <select id="setSel"><option value="a">النسخة الأولى</option><option value="q">نسخة قصر المنفصل</option></select></label></div>
@@ -139,7 +167,9 @@ select{max-width:100%}
 <div class="row"><button id="all" class="sec" data-en="Select all">تحديد الكل</button><button id="none" class="sec" data-en="Clear selection">مسح التحديد</button></div>
 <div class="row"><span data-en="Go to hizb">اذهبي إلى حزب</span> <input id="jump" type="number" min="1" max="60" placeholder="1-60"><button id="jumpGo" class="sec" style="flex:0 0 auto" data-en="Go">اذهب</button></div>
 <div id="summary"></div>
+<div class="row"><button id="confList" data-en="✔ Confirm my list">✔ تأكيد قائمتي</button></div>
 <div id="grid"></div>
+<div class="row"><button id="confList2" data-en="✔ Confirm my list">✔ تأكيد قائمتي</button></div>
 </section>
 
 <section id="v-files" class="view" hidden>
@@ -194,6 +224,9 @@ function applyLang(){
   if(playing===false&&qi<0&&$('now').getAttribute('data-en')!==null){}
   if(typeof rebuildLabels==='function')rebuildLabels();
 }
+var conf={},listOK=false;
+function dirty(h){if(h)conf[h]=false;listOK=false}
+function dirtyAll(){conf={};listOK=false}
 var failIdx=-1,skipNote='';
 var queue=[], qi=-1, curURL=null, playing=false;
 function $(i){return document.getElementById(i)}
@@ -230,7 +263,7 @@ function build(){
     (function(h){
       if(h%2===1){var j=document.createElement('div');j.className='jz';j.textContent=L('الجزء ','Juz ')+Math.ceil(h/2);j.className='jz';j.id='jz'+h;g.appendChild(j)}
       var d=document.createElement('div');d.className='h';d.id='h'+h;
-      d.innerHTML='<div class="hd"><span class="ord"></span><input type="checkbox" tabindex="-1" aria-label="hizb '+h+'"><div class="t"><span class="hn"></span><small></small></div><label class="rep"><span class="rl"></span> <input type="number" min="1" max="99" value="1"></label></div><div class="cq"></div><button class="ex" type="button"></button><div class="qs"></div>';
+      d.innerHTML='<div class="hd"><span class="ord"></span><input type="checkbox" tabindex="-1" aria-label="hizb '+h+'"><div class="t"><span class="hn"></span><small></small></div><label class="rep"><span class="rl"></span> <input type="number" min="1" max="99" value="1"></label></div><div class="cq"></div><button class="ex" type="button"></button><div class="qs"></div><div class="cfrow"><button class="cfb" type="button"></button></div>';
       var qs=d.querySelector('.qs'),cq=d.querySelector('.cq');
       for(var q=1;q<=4;q++){(function(q){
         var c=document.createElement('button');c.type='button';c.className='qc';c.id='c'+h+'_'+q;c.textContent='';
@@ -243,8 +276,9 @@ function build(){
         qs.appendChild(r);
       })(q)}
       d.querySelector('.ex').onclick=function(){d.classList.toggle('open')};
+      d.querySelector('.cfb').onclick=function(){if(selected.indexOf(h)<0)return;conf[h]=!conf[h];if(!conf[h])listOK=false;refresh();save()};
       d.querySelector('.hd').onclick=function(e){if(e.target.closest('.rep'))return;toggle(h,selected.indexOf(h)<0)};
-      d.querySelector('.rep input').onchange=function(){reps[h]=clampRep(this.value);this.value=reps[h];save()};
+      d.querySelector('.rep input').onchange=function(){dirty(h);reps[h]=clampRep(this.value);this.value=reps[h];save()};
       g.appendChild(d);
     })(h);
   }
@@ -252,7 +286,7 @@ function build(){
 function clampRep(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,99)}
 function qOn(h,q){return !!(qsel[h]&&qsel[h][q])}
 function setAllQ(h,on){qsel[h]={};for(var q=1;q<=4;q++)qsel[h][q]=on}
-function toggle(h,on){
+function toggle(h,on){dirty(h);
   var i=selected.indexOf(h);
   if(on&&i<0)selected.push(h);
   if(on)setAllQ(h,true);
@@ -260,7 +294,7 @@ function toggle(h,on){
   if(!on)setAllQ(h,false);
   refresh();save();
 }
-function toggleQ(h,q,on){
+function toggleQ(h,q,on){dirty(h);
   if(selected.indexOf(h)<0){if(!on){refresh();return}selected.push(h);setAllQ(h,false)}
   if(!qsel[h])setAllQ(h,false);
   qsel[h][q]=on;
@@ -268,7 +302,7 @@ function toggleQ(h,q,on){
   if(!any){selected.splice(selected.indexOf(h),1)}
   refresh();save();
 }
-function setQrep(h,q,v){if(!qrep[h])qrep[h]={};qrep[h][q]=clampRep(v);refresh();save()}
+function setQrep(h,q,v){dirty(h);if(!qrep[h])qrep[h]={};qrep[h][q]=clampRep(v);refresh();save()}
 function getQrep(h,q){return (qrep[h]&&qrep[h][q])||1}
 function orderedSel(){
   var s=selected.slice();
@@ -295,6 +329,8 @@ function refresh(){
     for(var q3=1;q3<=4;q3++){var cc=$('c'+h+'_'+q3);cc.classList.toggle('on',sel&&qOn(h,q3));cc.classList.toggle('miss',totalFiles()>0&&!files[key(h,q3)])}
     var sm=d.querySelector('small');
     sm.textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' - '+SIZES[h-1]+L(' ميجا',' MB')+(totalFiles()>0&&c<4?L(' - ناقص ('+c+' من 4)',' - missing ('+c+' of 4)'):'');
+    d.classList.toggle('done',sel&&!!conf[h]);
+    d.querySelector('.cfb').textContent=(sel&&conf[h])?L('✎ تعديل','✎ Edit'):L('✔ تأكيد الحزب','✔ Confirm hizb');
     d.querySelector('.hn').textContent=L('الحزب ','Hizb ')+h;d.querySelector('.rl').textContent=L('تكرار','Repeat');d.querySelector('.ex').textContent=L('تكرار كل ربع ▾','Repeat each quarter ▾');
     for(var q4=1;q4<=4;q4++){$('c'+h+'_'+q4).textContent=L('ربع '+q4,'Q'+q4);$('q'+h+'_'+q4).querySelector('.qt').textContent=L('الربع '+q4,'Quarter '+q4)}
   }
@@ -313,13 +349,48 @@ function refresh(){
   $('setSel').options[0].textContent=L('النسخة الأولى - حفص (عندك '+na+' من 240)','First version - Hafs (you have '+na+' of 240)');
   $('setSel').options[1].textContent=L('نسخة قصر المنفصل - غير موثّقة (عندك '+nq+' من 240)','Qasr al-munfasil version - unverified (you have '+nq+' of 240)');
   $('qnote').style.display=(cur==='q')?'':'none';
+  renderLists(os);
   var t=totalFiles();
   $('stSel').textContent=os.length;$('stFiles').textContent=na+nq;
   var nc=$('navCnt');nc.textContent=os.length;nc.classList.toggle('show',os.length>0);
   $('found').textContent=t?(L('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':''),'Found '+t+' of 240 files.'+(t<240?' Hizbs with missing files look faded.':''))):(cur==='q'?L('لم يتم اختيار ملفات هذه النسخة بعد (D-ph-...).','No files chosen for this version yet (D-ph-...).'):L('لم يتم اختيار ملفات بعد.','No files chosen yet.'));
   $('found').className=(t&&t<240)?'warn':'note';
 }
-function save(){try{localStorage.setItem('hizbSel',JSON.stringify({set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
+function itemInfo(h){
+  var qs=[],qr=[];
+  for(var q=1;q<=4;q++)if(qOn(h,q)){qs.push('Q'+q);if(getQrep(h,q)>1)qr.push('Q'+q+' ×'+getQrep(h,q))}
+  var s=(qs.length===4)?L('كل الأرباع','All quarters'):qs.join(', ');
+  if(qr.length)s+=' ('+qr.join(', ')+')';
+  if((reps[h]||1)>1)s+=' · '+L('تكرار ','repeat ')+'×'+reps[h];
+  return s;
+}
+function renderLists(os){
+  var ml=$('myList'),sl=$('sideList');ml.innerHTML='';sl.innerHTML='';
+  $('sideHead').textContent=L('قائمتي (','My list (')+os.length+')';
+  if(!os.length){
+    var e1=document.createElement('p');e1.className='note';e1.textContent=L('قائمتك فارغة. افتحي القائمة ☰ ثم «اختيار الأحزاب».','Your list is empty. Open the ☰ menu, then "Choose hizbs".');ml.appendChild(e1);
+    var e2=document.createElement('div');e2.className='none';e2.textContent=L('لم تختاري شيئًا بعد','Nothing chosen yet');sl.appendChild(e2);
+  }
+  os.forEach(function(h,i){
+    var li=document.createElement('div');li.className='li';
+    li.innerHTML='<span class="n">'+(i+1)+'</span><div class="tx"></div><button type="button" aria-label="remove">×</button>';
+    li.querySelector('.tx').innerHTML=L('الحزب ','Hizb ')+h+'<small></small>';
+    li.querySelector('small').textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' · '+itemInfo(h);
+    li.querySelector('button').onclick=function(){toggle(h,false)};
+    ml.appendChild(li);
+    var si=document.createElement('div');si.className='si';si.innerHTML='<b>'+(i+1)+'</b><span></span>';
+    si.querySelector('span').textContent=L('حزب ','Hizb ')+h+' - '+itemInfo(h);
+    sl.appendChild(si);
+  });
+  var ls=$('listState');
+  ls.innerHTML=!os.length?'':(listOK?'<span class="okb">'+L('✔ القائمة مؤكدة','✔ List confirmed')+'</span>':'<span class="wnb">'+L('لم تُؤكَّد بعد. افتحي «اختيار الأحزاب» واضغطي تأكيد.','Not confirmed yet. Open "Choose hizbs" and press Confirm.')+'</span>');
+  $('editList').style.display=os.length?'':'none';
+}
+function confirmList(){
+  if(!selected.length){$('summary').textContent=L('اختاري حزبًا واحدًا على الأقل أولًا.','Select at least one hizb first.');return}
+  selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();showView('home');
+}
+function save(){try{localStorage.setItem('hizbSel',JSON.stringify({cf:conf,lo:listOK,set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
 function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=j.s||[];qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp}}catch(e){}}
 
 // queue: one entry per quarter file
@@ -341,6 +412,7 @@ function startPlay(){
   if(!totalFiles()){$('now').textContent=L('اختاري ملفات الصوت أولًا','Choose the audio files first');return}
   queue=buildQueue(sel,reps,files,qsel,qrep);
   if(!queue.length){$('now').textContent=L('لا توجد ملفات للأحزاب المحددة','No files for the selected hizbs');return}
+  selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();
   playing=true;go(0);
 }
 function go(i){
@@ -377,6 +449,9 @@ function jumpHizb(dir){
 }
 function init(){
   applyLang();build();load();
+  try{var j2=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j2){conf=j2.cf||{};listOK=!!j2.lo}}catch(e){}
+  $('confList').onclick=confirmList;$('confList2').onclick=confirmList;
+  $('editList').onclick=function(){showView('pick')};
   $('lang').onclick=function(){lang=(lang==='ar'?'en':'ar');try{localStorage.setItem('hizbLang',lang)}catch(e){};applyLang();refresh()};
   $('menu').onclick=function(){document.body.classList.toggle('menu')};
   $('scrim').onclick=function(){document.body.classList.remove('menu')};
@@ -389,15 +464,15 @@ function init(){
   $('pickDir').onclick=function(){$('dirIn').click()};
   $('fileIn').onchange=function(){ingest(this.files)};
   $('dirIn').onchange=function(){ingest(this.files)};
-  $('addRange').onclick=function(){
+  $('addRange').onclick=function(){dirtyAll();
     var a=clampH($('from').value),b=clampH($('to').value);
     if(a>b){var t=a;a=b;b=t}
     for(var h=a;h<=b;h++)if(selected.indexOf(h)<0){selected.push(h);setAllQ(h,true)}
     refresh();save();
   };
-  $('all').onclick=function(){selected=[];for(var h=1;h<=60;h++){selected.push(h);setAllQ(h,true)}refresh();save()};
+  $('all').onclick=function(){dirtyAll();selected=[];for(var h=1;h<=60;h++){selected.push(h);setAllQ(h,true)}refresh();save()};
   $('none').onclick=function(){selected=[];refresh();save()};
-  $('applyRep').onclick=function(){var v=clampRep($('allRep').value);$('allRep').value=v;for(var h=1;h<=60;h++)reps[h]=v;refresh();save()};
+  $('applyRep').onclick=function(){dirtyAll();var v=clampRep($('allRep').value);$('allRep').value=v;for(var h=1;h<=60;h++)reps[h]=v;refresh();save()};
   $('order').onchange=function(){refresh();save()};
   $('loop').onchange=save;
   $('speed').onchange=function(){applySpeed();save()};
@@ -489,7 +564,7 @@ function startStorage(){
   });
 }
 function showView(v){
-  ['pick','files','opts'].forEach(function(n){$('v-'+n).hidden=(n!==v)});
+  ['home','pick','files','opts'].forEach(function(n){$('v-'+n).hidden=(n!==v)});
   var navs=document.querySelectorAll('.nav');
   for(var i=0;i<navs.length;i++)navs[i].classList.toggle('on',navs[i].getAttribute('data-v')===v);
   document.body.classList.remove('menu');window.scrollTo(0,0);
