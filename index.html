@@ -145,6 +145,18 @@ select{max-width:100%}
 .nav .badge{margin-right:8px}
 body.wide #side{width:min(96vw,440px)}
 #side{transition:transform .22s,width .2s}
+#pg{position:fixed;inset:0;background:#f4efe3;z-index:60;display:flex;flex-direction:column}
+#pg[hidden]{display:none}
+.pgh{display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff;padding:10px 12px}
+.pgh b{flex:1;font-size:18px}
+.pgh button{background:#fff;color:var(--teal2);min-height:44px}
+#pgBody{flex:1;overflow:auto;padding:10px 10px 30px}
+#pgBody img{display:block;width:100%;height:auto;background:#fff;border:2px solid var(--pink);border-radius:8px;margin:8px 0 2px}
+#pgBody .pn{text-align:center;font-size:13px;color:var(--mute);margin:0 0 8px}
+#pgBody .pbox{background:#fff;border:2px solid var(--pink);border-radius:16px;padding:14px;margin:10px 0;font-size:16px}
+#pgBody .cred{font-size:12.5px;color:var(--mute);line-height:1.5;margin-top:18px}
+.li button.pgb,#sideList .si button.pgb{background:#e6f7f3;color:var(--teal2);border:2px solid var(--teal);font-size:18px;padding:2px 10px;min-height:40px}
+#sideList .si button.pgb{min-height:30px;font-size:14px;padding:0 8px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -214,6 +226,7 @@ body.wide #side{width:min(96vw,440px)}
 </section>
 </main>
 
+<div id="pg" hidden><div class="pgh"><b id="pgT"></b><button id="pgX" type="button">✕</button></div><div id="pgBody"></div></div>
 <div id="bar">
 <div id="now" data-en="Not started">لم يبدأ التشغيل</div>
 <div id="sub"></div>
@@ -418,16 +431,17 @@ function renderLists(os){
   }
   os.forEach(function(h,i){
     var li=document.createElement('div');li.className='li';
-    li.innerHTML='<span class="n">'+(i+1)+'</span><div class="tx"></div><button type="button" aria-label="remove">×</button>';
+    li.innerHTML='<span class="n">'+(i+1)+'</span><div class="tx"></div><button type="button" class="pgb" aria-label="pages">📖</button><button type="button" class="rm" aria-label="remove">×</button>';
     var st=statusOf(h);
     li.querySelector('.tx').innerHTML=L('الحزب ','Hizb ')+h+'<small></small>'+(st?'<span class="stb"></span>':'')+(st&&rpLabel(st)?'<br><span class="stb rp"></span>':'');
     if(st){li.classList.add('st-'+st.s);li.querySelector('.stb').textContent=stLabel(st);if(rpLabel(st))li.querySelector('.rp').textContent=rpLabel(st);if(st.s==='done')li.querySelector('.n').textContent='✓'}
     li.querySelector('small').textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' · '+itemInfo(h);
-    li.querySelector('button').onclick=function(){toggle(h,false)};
+    li.querySelector('.rm').onclick=function(){toggle(h,false)};li.querySelector('.pgb').onclick=function(){openPages(h)};
     ml.appendChild(li);
     var si=document.createElement('div');si.className='si';si.innerHTML='<b>'+(i+1)+'</b><span></span>';
     si.querySelector('span').textContent=L('حزب ','Hizb ')+h+' - '+itemInfo(h);
     if(st){si.classList.add('st-'+st.s);si.querySelector('b').textContent=(st.s==='done')?'✓':(st.s==='play'?'▶':(st.s==='pause'?'⏸':(i+1)));si.querySelector('span').textContent+=(st.s==='play'?' · '+st.k+'/'+st.n:'')+((st.rn>1&&st.s!=='done')?' · R'+(st.rc||0)+'/'+st.rn:'')}
+    var sb=document.createElement('button');sb.type='button';sb.className='pgb';sb.textContent='📖';sb.setAttribute('aria-label','pages');sb.onclick=function(){openPages(h)};si.appendChild(sb);
     sl.appendChild(si);
   });
   var pl=$('progLine'),dn=0,any=false;
@@ -508,8 +522,11 @@ function init(){
   $('confList').onclick=confirmList;$('confList2').onclick=confirmList;
   $('editList').onclick=function(){showView('pick')};
   $('lang').onclick=function(){lang=(lang==='ar'?'en':'ar');try{localStorage.setItem('hizbLang',lang)}catch(e){};applyLang();refresh()};
-  $('menu').onclick=function(){document.body.classList.toggle('menu')};
-  $('scrim').onclick=function(){document.body.classList.remove('menu')};
+  $('menu').onclick=function(){if(document.body.classList.contains('menu'))showView('home');else{document.body.classList.add('menu');openLayer('menu')}};
+  $('scrim').onclick=function(){showView('home')};
+  $('pgX').onclick=function(){closePages()};
+  try{history.replaceState({l:0},'')}catch(e){}
+  window.addEventListener('popstate',function(){var n=(history.state&&history.state.l)||0;while(stk.length>n)hideLayer(stk.pop())});
   var navs=document.querySelectorAll('.nav');
   for(var mi=0;mi<navs.length;mi++){var vv=navs[mi].getAttribute('data-v'),sec=$('v-'+vv);if(vv!=='home'&&sec)navs[mi].parentNode.insertBefore(sec,navs[mi].nextSibling)}
   for(var ni=0;ni<navs.length;ni++)navs[ni].onclick=function(){showView(this.getAttribute('data-v'))};
@@ -629,8 +646,77 @@ function showView(v){
   for(var i=0;i<navs.length;i++){var d=navs[i].getAttribute('data-v');navs[i].classList.toggle('on',d===panel||(d==='home'&&!panel));
     var ch=navs[i].querySelector('.chev');if(d!=='home'){if(!ch){ch=document.createElement('span');ch.className='chev';navs[i].appendChild(ch)}ch.textContent=(d===panel)?'▲':'▼'}}
   syncChev();document.body.classList.toggle('wide',!!panel);
-  if(panel){document.body.classList.add('menu');var s=$('v-'+panel);setTimeout(function(){var nv=document.querySelector('.nav[data-v="'+panel+'"]');if(nv)$('side').scrollTop=nv.offsetTop-10},30)}
-  else{document.body.classList.remove('menu');window.scrollTo(0,0)}
+  if(panel){document.body.classList.add('menu');if(stk.indexOf('menu')<0)openLayer('menu');var s=$('v-'+panel);setTimeout(function(){var nv=document.querySelector('.nav[data-v="'+panel+'"]');if(nv)$('side').scrollTop=nv.offsetTop-10},30)}
+  else{document.body.classList.remove('menu');window.scrollTo(0,0);if(stk.length&&stk[stk.length-1]==='menu')history.back()}
+}
+var stk=[];
+function openLayer(n){stk.push(n);try{history.pushState({l:stk.length},'')}catch(e){}}
+function hideLayer(n){
+  if(n==='menu'){document.body.classList.remove('menu','wide');openPanel='';['pick','files','opts'].forEach(function(x){$('v-'+x).hidden=true});syncChev()}
+  if(n==='pages'){pgHide()}
+}
+var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,600];
+var PGBASE='https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/',PGCACHE='mushaf-pages-v1',pgURLs=[],pgBusy=false;
+function pad3(n){return ('00'+n).slice(-3)}
+function pgRange(h){
+  var lo=0,hi=0;for(var q=1;q<=4;q++)if(qOn(h,q)){if(!lo)lo=q;hi=q}
+  if(!lo){lo=1;hi=4}
+  var r1=(h-1)*4+lo,r2=(h-1)*4+hi;
+  var a=RUBP[r1-1],b=(r2<240)?RUBP[r2]:604;
+  return [a,b];
+}
+function pgList(h){var r=pgRange(h),a=[];for(var p=r[0];p<=r[1];p++)a.push(p);return a}
+function openPages(h){
+  var o=$('pg');o.hidden=false;o.setAttribute('data-h',h);
+  $('pgT').textContent=L('صفحات المصحف - الحزب ','Mushaf pages - Hizb ')+h;
+  if(stk.indexOf('pages')<0)openLayer('pages');
+  showPages(h);
+}
+function closePages(){if(stk.length&&stk[stk.length-1]==='pages')history.back();else pgHide()}
+function pgHide(){$('pg').hidden=true;pgBusy=false;pgURLs.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});pgURLs=[];$('pgBody').innerHTML=''}
+function pgCredit(){return '<div class="cred">'+L('صفحات مصحف المدينة النبوية (رواية حفص)، مجمع الملك فهد لطباعة المصحف الشريف، 1441هـ. النشر الرقمي مسموح مجانًا وفق شروط المجمع (qurancomplex.gov.sa). تُعرض الصفحات كما هي دون أي تعديل. ملفات الصفحات من quran.ws (قاعدة CC BY 4.0).','Pages of the Madinah Mushaf (Hafs), King Fahd Glorious Quran Printing Complex, 1441H. Free digital use under the Complex\'s terms (qurancomplex.gov.sa). Shown exactly as published, unaltered. Page files served by quran.ws (CC BY 4.0 layer).')+'</div>'}
+function showPages(h){
+  var body=$('pgBody'),list=pgList(h);
+  if(!window.caches){body.innerHTML='<div class="pbox">'+L('هذا المتصفح لا يدعم الحفظ دون إنترنت.','This browser cannot save pages offline.')+'</div>'+pgCredit();return}
+  body.innerHTML='<div class="pbox">'+L('جارٍ الفحص...','Checking...')+'</div>';
+  caches.open(PGCACHE).then(function(c){
+    return Promise.all(list.map(function(p){return c.match(PGBASE+pad3(p)+'.svg').then(function(r){return !!r})})).then(function(have){
+      var miss=list.filter(function(p,i){return !have[i]});
+      if(!miss.length){return renderPages(h,list)}
+      var mb=(miss.length*0.16).toFixed(1);
+      body.innerHTML='<div class="pbox"><b>'+L('الحزب ','Hizb ')+h+'</b> · '+L('الصفحات ','pages ')+list[0]+'-'+list[list.length-1]+'<br>'+L('أول مرة فقط: تنزيل نحو '+mb+' ميجابايت ('+miss.length+' صفحة)، ثم تُحفظ على جهازك وتعمل بدون إنترنت.','First time only: about '+mb+' MB to download ('+miss.length+' pages). After that they are saved on your phone and work offline.')+'<div class="row" style="margin-top:10px"><button id="pgGo" type="button">'+L('⬇ تنزيل وعرض','⬇ Download and show')+'</button></div></div>'+pgCredit();
+      $('pgGo').onclick=function(){downloadPages(h,list,miss)};
+    });
+  }).catch(function(){body.innerHTML='<div class="pbox">'+L('تعذر فتح التخزين.','Could not open storage.')+'</div>'+pgCredit()});
+}
+function downloadPages(h,list,miss){
+  if(pgBusy)return;pgBusy=true;var body=$('pgBody'),i=0;
+  caches.open(PGCACHE).then(function(c){
+    (function next(){
+      if($('pg').hidden||$('pg').getAttribute('data-h')!=String(h)){pgBusy=false;return}
+      if(i>=miss.length){pgBusy=false;return renderPages(h,list)}
+      body.innerHTML='<div class="pbox">'+L('جارٍ التنزيل... صفحة '+(i+1)+' من '+miss.length,'Downloading... page '+(i+1)+' of '+miss.length)+'</div>';
+      var u=PGBASE+pad3(miss[i])+'.svg';
+      fetch(u,{mode:'cors'}).then(function(r){
+        var ct=r.headers.get('content-type')||'';
+        if(!r.ok||ct.indexOf('svg')<0)throw new Error('bad');
+        return c.put(u,r)}).then(function(){i++;next()}).catch(function(){
+        pgBusy=false;body.innerHTML='<div class="pbox">'+L('تعذر التنزيل. تأكدي من الإنترنت ثم حاولي مرة أخرى. ما نزل يبقى محفوظًا.','Download failed. Check the internet and try again. What was already downloaded stays saved.')+'<div class="row" style="margin-top:10px"><button id="pgGo" type="button">'+L('إعادة المحاولة','Try again')+'</button></div></div>'+pgCredit();
+        $('pgGo').onclick=function(){showPages(h)}});
+    })();
+  });
+}
+function renderPages(h,list){
+  var body=$('pgBody');body.innerHTML='';pgURLs.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});pgURLs=[];
+  return caches.open(PGCACHE).then(function(c){
+    var chain=Promise.resolve();
+    list.forEach(function(p){chain=chain.then(function(){return c.match(PGBASE+pad3(p)+'.svg')}).then(function(r){
+      if(!r||$('pg').hidden)return;return r.blob().then(function(b){
+        var u=URL.createObjectURL(new Blob([b],{type:'image/svg+xml'}));pgURLs.push(u);
+        var im=document.createElement('img');im.src=u;im.alt=L('صفحة ','Page ')+p;body.appendChild(im);
+        var pn=document.createElement('div');pn.className='pn';pn.textContent=L('صفحة ','Page ')+p;body.appendChild(pn)})})});
+    return chain.then(function(){body.insertAdjacentHTML('beforeend',pgCredit());body.scrollTop=0});
+  });
 }
 function clampH(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,60)}
 init();
