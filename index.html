@@ -66,7 +66,7 @@ audio{width:100%;margin-top:4px;height:34px}
 
 <section>
 <h2>١) ملفات الصوت</h2>
-<p class="note">بعد تحميل المصحف وفك الضغط، اضغطي الزر واختاري كل ملفات mp3 (أسماؤها مثل <bdi>P01H01Q1.mp3</bdi> أي الحزب ١ الربع ١). يمكنك اختيار المجلد كله. تُحفظ الملفات في المتصفح بعد أول اختيار ليفتح المشغّل بدونها لاحقًا إن أمكن.</p>
+<p class="note">بعد تحميل المصحف وفك الضغط، اضغطي الزر واختاري كل ملفات mp3 (أسماؤها مثل <bdi>P01H01Q1.mp3</bdi> أي الحزب ١ الربع ١). يمكنك اختيار المجلد كله. ملفات نسخة قصر المنفصل (أسماؤها مثل <bdi>D-ph-p01H01Q01.mp3</bdi>) تُحفظ تلقائيًا كنسخة ثانية منفصلة ولا تمسّ النسخة الأولى. تُحفظ الملفات في المتصفح بعد أول اختيار ليفتح المشغّل بدونها لاحقًا إن أمكن.</p>
 <div class="row">
 <button id="pickFiles">اختيار الملفات</button>
 <button id="pickDir" class="sec">اختيار مجلد</button>
@@ -80,6 +80,9 @@ audio{width:100%;margin-top:4px;height:34px}
 
 <section>
 <h2>٢) اختاري ما تريدين سماعه</h2>
+<div class="row"><label>النسخة:
+<select id="setSel"><option value="a">النسخة الأولى</option><option value="q">نسخة قصر المنفصل</option></select></label></div>
+<p id="qnote" class="warn" style="display:none;font-size:14px">تنبيه: هذه النسخة من رفع شخص على archive.org ووصفه فيه أنها «حفص مع قصر المنفصل بصوت الحصري». لم يتحقق منها أحد هنا، فالتقسيم والصوت وطول المد حسب كلام الرافع فقط. جودتها منخفضة (16 كيلوبت) لكنها صغيرة الحجم.</p>
 <p class="note">ضعي علامة ✓ على أي حزب تريدينه، بأي ترتيب ومن أي مكان (لا يلزم أن تكون متتالية). لاختيار ربع واحد أو أكثر اضغطي زر «الأرباع» بجانب الحزب. الرقم ×  هو عدد مرات التكرار.</p>
 <div class="row">
 <button id="all" class="sec">تحديد الكل</button>
@@ -117,7 +120,7 @@ audio{width:100%;margin-top:4px;height:34px}
 
 <script>
 var SIZES=[9.6, 10.0, 10.1, 10.6, 9.4, 10.4, 10.8, 9.7, 8.4, 9.7, 10.0, 9.7, 10.9, 11.0, 9.5, 11.5, 10.6, 8.5, 10.7, 9.4, 10.1, 10.5, 8.2, 11.1, 11.8, 9.7, 10.7, 8.8, 10.9, 10.1, 8.3, 9.2, 8.7, 10.0, 10.8, 10.5, 10.9, 11.8, 10.3, 10.5, 12.3, 8.5, 8.8, 10.8, 10.4, 11.9, 9.9, 9.4, 9.9, 12.4, 11.1, 9.4, 9.3, 12.5, 11.5, 9.4, 10.7, 10.4, 10.0, 11.1];
-var files={};            // key "H01Q1" -> File
+var sets={a:{},q:{}},cur='a',files=sets.a;            // key "H01Q1" -> File
 var selected=[];         // hizb numbers in pick order
 var reps={}, qsel={}, qrep={};             // hizb -> repeat count
 var queue=[], qi=-1, curURL=null, playing=false;
@@ -126,7 +129,7 @@ function pad(n){return (n<10?'0':'')+n}
 function key(h,q){return 'H'+pad(h)+'Q'+q}
 
 function parseName(name){
-  var m=/H(\d{1,2})Q([1-4])/i.exec(name);
+  var m=/H(\d{1,2})Q0?([1-4])/i.exec(name);
   if(!m)return null;
   var h=+m[1];
   if(h<1||h>60)return null;
@@ -139,8 +142,9 @@ function ingest(list){
     if(!/\.(mp3|ogg|m4a|wav)$/i.test(f.name))continue;
     var k=parseName(f.name);
     if(!k)continue;
-    var old=files[k];
-    if(!old || old.rel || (/\.mp3$/i.test(f.name) && !/\.mp3$/i.test(old.name))){files[k]=f;added.push([k,f])}
+    var isQ=/^D-ph-/i.test(f.name),S=isQ?sets.q:sets.a;
+    var old=S[k];
+    if(!old || old.rel || (/\.mp3$/i.test(f.name) && !/\.mp3$/i.test(old.name))){S[k]=f;added.push([(isQ?'q:':'')+k,f])}
   }
   refresh();
   if(added.length)idbSave(added);
@@ -227,11 +231,15 @@ function refresh(){
       sm2.textContent='سيُشغَّل ('+os.length+'): '+parts.join(' ← ');
     }
   }
+  var na=Object.keys(sets.a).length,nq=Object.keys(sets.q).length;
+  $('setSel').options[0].textContent='النسخة الأولى - حفص (عندك '+na+' من 240)';
+  $('setSel').options[1].textContent='نسخة قصر المنفصل - غير موثّقة (عندك '+nq+' من 240)';
+  $('qnote').style.display=(cur==='q')?'':'none';
   var t=totalFiles();
-  $('found').textContent=t?('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':'')):'لم يتم اختيار ملفات بعد.';
+  $('found').textContent=t?('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':'')):(cur==='q'?'لم يتم اختيار ملفات هذه النسخة بعد (D-ph-...).':'لم يتم اختيار ملفات بعد.');
   $('found').className=(t&&t<240)?'warn':'note';
 }
-function save(){try{localStorage.setItem('hizbSel',JSON.stringify({sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
+function save(){try{localStorage.setItem('hizbSel',JSON.stringify({set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
 function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=j.s||[];qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp}}catch(e){}}
 
 // queue: one entry per quarter file
@@ -265,7 +273,7 @@ function go(i){
   if(f.rel){a.src=f.rel}else{curURL=URL.createObjectURL(f);a.src=curURL}
   applySpeed();
   var p=a.play();if(p&&p.catch)p.catch(function(){});
-  $('now').textContent='الحزب '+e.h+' - الربع '+e.q+' من 4';
+  $('now').textContent=(cur==='q'?'[قصر] ':'')+'الحزب '+e.h+' - الربع '+e.q+' من 4';
   $('sub').textContent=(e.n>1?'تكرار الحزب '+e.r+' من '+e.n+'  |  ':'')+(e.kn>1?'تكرار الربع '+e.k+' من '+e.kn+'  |  ':'')+'المقطع '+(i+1)+' من '+queue.length;
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'الحزب '+e.h+' - الربع '+e.q,artist:'الشيخ محمود خليل الحصري'})}catch(x){}}
 }
@@ -288,6 +296,8 @@ function jumpHizb(dir){
 }
 function init(){
   build();load();
+  try{var jj=JSON.parse(localStorage.getItem('hizbSel')||'null');if(jj&&jj.set&&sets[jj.set]){cur=jj.set;files=sets[cur];$('setSel').value=cur}}catch(e){}
+  $('setSel').onchange=function(){cur=this.value;files=sets[cur];stopAll('تم تغيير النسخة');refresh();save()};
   $('pickFiles').onclick=function(){$('fileIn').click()};
   $('pickDir').onclick=function(){$('dirIn').click()};
   $('fileIn').onchange=function(){ingest(this.files)};
@@ -314,7 +324,7 @@ function init(){
   refresh();
   $('clearStore').onclick=function(){
     if(!DB)return;
-    try{var tx=DB.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=function(){files={};refresh();setStore('تم حذف الملفات المحفوظة.');$('clearStore').style.display='none'}}catch(e){}
+    try{var tx=DB.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=function(){sets.a={};sets.q={};files=sets[cur];refresh();setStore('تم حذف الملفات المحفوظة.');$('clearStore').style.display='none'}}catch(e){}
   };
   startStorage();
 }
@@ -353,7 +363,7 @@ function idbLoad(cb){
   if(!DB){cb(0);return}
   try{
     var n=0,tx=DB.transaction('f','readonly'),c=tx.objectStore('f').openCursor();
-    c.onsuccess=function(){var cur=c.result;if(cur){var k=cur.key,v=cur.value;if(v&&!files[k]){files[k]=v;n++}cur.continue()}};
+    c.onsuccess=function(){var cur=c.result;if(cur){var k=cur.key,v=cur.value;if(v){var S=(typeof k==='string'&&k.indexOf('q:')===0)?sets.q:sets.a,kk=(S===sets.q)?k.slice(2):k;if(!S[kk]){S[kk]=v;n++}}cur.continue()}};
     tx.oncomplete=function(){cb(n)};
     tx.onerror=tx.onabort=function(){cb(n)};
   }catch(e){cb(0)}
@@ -373,10 +383,10 @@ function startStorage(){
     idbLoad(function(n){
       if(n){refresh();setStore('تم تحميل '+n+' ملف من المتصفح. لا حاجة لاختيار الملفات.');$('clearStore').style.display=''}
       else if(ok){setStore('لا توجد ملفات محفوظة بعد. اختاريها مرة واحدة.')}
-      if(totalFiles()<240){
+      if(Object.keys(sets.a).length<240){
         probeRel(function(rel){
           if(!rel)return;
-          for(var h=1;h<=60;h++)for(var q=1;q<=4;q++){var k=key(h,q);if(!files[k])files[k]={rel:'P'+pad(Math.ceil(h/2))+'H'+pad(h)+'Q'+q+'.mp3'}}
+          for(var h=1;h<=60;h++)for(var q=1;q<=4;q++){var k=key(h,q);if(!sets.a[k])sets.a[k]={rel:'P'+pad(Math.ceil(h/2))+'H'+pad(h)+'Q'+q+'.mp3'}}
           refresh();setStore('تم العثور على الملفات بجوار هذه الصفحة تلقائيًا.');
         });
       }
