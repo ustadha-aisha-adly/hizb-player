@@ -398,7 +398,7 @@ function statusOf(h){
   if(finished)return {s:'done',n:n,k:n,rn:rn,rc:rn};
   if(playing&&qi>=idx[0]&&qi<=idx[n-1]){while(k<n&&idx[k]<=qi)k++;return {s:'play',n:n,k:k,rn:rn,rc:queue[qi].r}}
   if(posI>idx[n-1])return {s:'done',n:n,k:n,rn:rn,rc:rn};
-  if(!playing&&posI>=idx[0]&&posI<=idx[n-1]){while(k<n&&idx[k]<posI)k++;return {s:'pause',n:n,k:k,rn:rn,rc:queue[posI].r}}
+  if(!playing&&posI>=idx[0]&&posI<=idx[n-1]){k=Math.min(n,Math.max(1,posI-idx[0]+1));return {s:'pause',n:n,k:k,rn:rn,rc:queue[posI].r}}
   return {s:'todo',n:n,k:0,rn:rn,rc:0};
 }
 function rpLabel(st){
@@ -483,7 +483,11 @@ function startPlay(){
   sigPlay=sigNow();finished=false;posI=0;
   playing=true;go(0);
 }
+var goGen=0,advGen=-1;
+function adv(){if(!playing||qi<0||advGen===goGen)return;advGen=goGen;go(qi+1)}
+function nearEnd(a){var d=a.duration;return isFinite(d)&&d>1&&a.currentTime>=d-0.4}
 function go(i){
+  goGen++;
   if(i>=queue.length){
     if($('loop').checked&&queue.length){i=0}else{finished=true;stopAll(L('انتهت القائمة','List finished'));return}
   }
@@ -562,7 +566,12 @@ function init(){
     if(failIdx!==qi){failIdx=qi;var i0=qi;setTimeout(function(){if(playing&&qi===i0)go(i0)},300);return}
     failIdx=-1;var e=queue[qi];skipNote=L('تعذّر تشغيل حزب '+e.h+' ربع '+e.q+' وتم تخطيه','Could not play hizb '+e.h+' quarter '+e.q+', skipped it');go(qi+1);
   });
-  $('au').addEventListener('ended',function(){if(playing)go(qi+1)});
+  var au=$('au');
+  au.addEventListener('ended',function(){if(window.__noEnded)return;adv()});
+  au.addEventListener('timeupdate',function(){if(playing&&!au.paused&&nearEnd(au)&&au.currentTime>0&&window.__noEnded!==2)setTimeout(function(){if(playing&&(au.ended||au.paused||nearEnd(au)))adv()},700)});
+  au.addEventListener('pause',function(){if(playing&&(au.ended||nearEnd(au)))adv()});
+  setInterval(function(){if(playing&&qi>=0&&(au.ended||(au.paused&&nearEnd(au))))adv()},1000);
+  document.addEventListener('visibilitychange',function(){if(playing&&qi>=0&&(au.ended||(au.paused&&nearEnd(au))))adv()});
   refresh();
   $('clearStore').onclick=function(){
     if(!DB)return;
