@@ -127,6 +127,17 @@ select{max-width:100%}
 .h.done .cfb{background:#fff;color:var(--teal2);border:2px solid var(--teal)}
 .okb{display:inline-block;background:var(--teal);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
 .wnb{display:inline-block;background:var(--yel);color:#4a3600;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+#progLine:empty{display:none}
+.prog{background:#fff;border:2px dashed var(--pink);border-radius:14px;padding:6px 12px;margin:8px 0;color:var(--pur);font-weight:700;font-size:15px}
+.stb{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;margin-top:3px;background:#eee;color:var(--mute)}
+.li.st-play{border-color:var(--teal);background:#e6f7f3}
+.li.st-play .stb{background:var(--teal);color:#fff}
+.li.st-done{opacity:.8}.li.st-done .n{background:var(--teal);color:#fff}
+.li.st-done .stb{background:#d6f0e8;color:var(--teal2)}
+.stb.rp{background:#fff;border:1px solid var(--pink);color:var(--pur)}
+.li.st-pause .stb{background:var(--yel);color:#4a3600}
+#sideList .si.st-play{background:#fff;color:var(--teal2);font-weight:700}
+#sideList .si.st-done{opacity:.75}
 </style>
 </head>
 <body>
@@ -153,6 +164,7 @@ select{max-width:100%}
 <section id="v-home" class="view">
 <h2 data-en="My list">قائمتي</h2>
 <div id="listState" class="note"></div>
+<div id="progLine" class="prog"></div>
 <div id="myList"></div>
 <div class="row"><button id="editList" class="sec" data-en="✎ Edit my list">✎ تعديل قائمتي</button></div>
 <p class="note" data-en="Everything else (choosing hizbs, files, options) is in the ☰ menu. The player is at the bottom.">باقي الأشياء في القائمة ☰ والمشغّل بالأسفل.</p>
@@ -224,7 +236,7 @@ function applyLang(){
   if(playing===false&&qi<0&&$('now').getAttribute('data-en')!==null){}
   if(typeof rebuildLabels==='function')rebuildLabels();
 }
-var conf={},listOK=false;
+var conf={},listOK=false,posI=-1,finished=false,sigPlay='';
 function dirty(h){if(h)conf[h]=false;listOK=false}
 function dirtyAll(){conf={};listOK=false}
 var failIdx=-1,skipNote='';
@@ -356,6 +368,31 @@ function refresh(){
   $('found').textContent=t?(L('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':''),'Found '+t+' of 240 files.'+(t<240?' Hizbs with missing files look faded.':''))):(cur==='q'?L('لم يتم اختيار ملفات هذه النسخة بعد (D-ph-...).','No files chosen for this version yet (D-ph-...).'):L('لم يتم اختيار ملفات بعد.','No files chosen yet.'));
   $('found').className=(t&&t<240)?'warn':'note';
 }
+function sigNow(){return JSON.stringify([cur,orderedSel(),reps,qsel,qrep])}
+function statusOf(h){
+  if(!queue.length||sigPlay!==sigNow())return null;
+  var idx=[];for(var i=0;i<queue.length;i++)if(queue[i].h===h)idx.push(i);
+  var n=idx.length;if(!n)return null;
+  var k=0,rn=queue[idx[0]].n||1;
+  if(finished)return {s:'done',n:n,k:n,rn:rn,rc:rn};
+  if(playing&&qi>=idx[0]&&qi<=idx[n-1]){while(k<n&&idx[k]<=qi)k++;return {s:'play',n:n,k:k,rn:rn,rc:queue[qi].r}}
+  if(posI>idx[n-1])return {s:'done',n:n,k:n,rn:rn,rc:rn};
+  if(!playing&&posI>=idx[0]&&posI<=idx[n-1]){while(k<n&&idx[k]<posI)k++;return {s:'pause',n:n,k:k,rn:rn,rc:queue[posI].r}}
+  return {s:'todo',n:n,k:0,rn:rn,rc:0};
+}
+function rpLabel(st){
+  if(!st||!st.rn||st.rn<2)return '';
+  if(st.s==='done')return L('التكرار: '+st.rn+' من '+st.rn+' تم','Repeats: '+st.rn+' of '+st.rn+' done');
+  if(st.s==='todo')return L('التكرار: 0 من '+st.rn+' · متبقي '+st.rn,'Repeats: 0 of '+st.rn+' · '+st.rn+' left');
+  return L('التكرار '+st.rc+' من '+st.rn+' · متبقي '+(st.rn-st.rc)+' بعد هذا','Repeat '+st.rc+' of '+st.rn+' · '+(st.rn-st.rc)+' left after this');
+}
+function stLabel(st){
+  if(!st)return '';
+  if(st.s==='play')return L('▶ يشتغل الآن · مقطع '+st.k+' من '+st.n,'▶ Playing now · clip '+st.k+' of '+st.n);
+  if(st.s==='done')return L('✓ تم','✓ Done');
+  if(st.s==='pause')return L('⏸ متوقف · مقطع '+st.k+' من '+st.n,'⏸ Paused · clip '+st.k+' of '+st.n);
+  return L('○ لم يبدأ بعد','○ Not yet')+' · '+st.n+L(' مقطع',' clips');
+}
 function itemInfo(h){
   var qs=[],qr=[];
   for(var q=1;q<=4;q++)if(qOn(h,q)){qs.push('Q'+q);if(getQrep(h,q)>1)qr.push('Q'+q+' ×'+getQrep(h,q))}
@@ -374,14 +411,22 @@ function renderLists(os){
   os.forEach(function(h,i){
     var li=document.createElement('div');li.className='li';
     li.innerHTML='<span class="n">'+(i+1)+'</span><div class="tx"></div><button type="button" aria-label="remove">×</button>';
-    li.querySelector('.tx').innerHTML=L('الحزب ','Hizb ')+h+'<small></small>';
+    var st=statusOf(h);
+    li.querySelector('.tx').innerHTML=L('الحزب ','Hizb ')+h+'<small></small>'+(st?'<span class="stb"></span>':'')+(st&&rpLabel(st)?'<br><span class="stb rp"></span>':'');
+    if(st){li.classList.add('st-'+st.s);li.querySelector('.stb').textContent=stLabel(st);if(rpLabel(st))li.querySelector('.rp').textContent=rpLabel(st);if(st.s==='done')li.querySelector('.n').textContent='✓'}
     li.querySelector('small').textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' · '+itemInfo(h);
     li.querySelector('button').onclick=function(){toggle(h,false)};
     ml.appendChild(li);
     var si=document.createElement('div');si.className='si';si.innerHTML='<b>'+(i+1)+'</b><span></span>';
     si.querySelector('span').textContent=L('حزب ','Hizb ')+h+' - '+itemInfo(h);
+    if(st){si.classList.add('st-'+st.s);si.querySelector('b').textContent=(st.s==='done')?'✓':(st.s==='play'?'▶':(st.s==='pause'?'⏸':(i+1)));si.querySelector('span').textContent+=(st.s==='play'?' · '+st.k+'/'+st.n:'')+((st.rn>1&&st.s!=='done')?' · R'+(st.rc||0)+'/'+st.rn:'')}
     sl.appendChild(si);
   });
+  var pl=$('progLine'),dn=0,any=false;
+  os.forEach(function(h){var s=statusOf(h);if(s){any=true;if(s.s==='done')dn++}});
+  if(any){var tot=0;os.forEach(function(h){var s=statusOf(h);if(s)tot++});
+    pl.textContent=L('تم '+dn+' من '+tot+' أحزاب','Done '+dn+' of '+tot+' hizbs')+(playing&&qi>=0?L(' · المقطع '+(qi+1)+' من '+queue.length,' · clip '+(qi+1)+' of '+queue.length):'')}
+  else pl.textContent='';
   var ls=$('listState');
   ls.innerHTML=!os.length?'':(listOK?'<span class="okb">'+L('✔ القائمة مؤكدة','✔ List confirmed')+'</span>':'<span class="wnb">'+L('لم تُؤكَّد بعد. افتحي «اختيار الأحزاب» واضغطي تأكيد.','Not confirmed yet. Open "Choose hizbs" and press Confirm.')+'</span>');
   $('editList').style.display=os.length?'':'none';
@@ -413,13 +458,14 @@ function startPlay(){
   queue=buildQueue(sel,reps,files,qsel,qrep);
   if(!queue.length){$('now').textContent=L('لا توجد ملفات للأحزاب المحددة','No files for the selected hizbs');return}
   selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();
+  sigPlay=sigNow();finished=false;posI=0;
   playing=true;go(0);
 }
 function go(i){
   if(i>=queue.length){
-    if($('loop').checked&&queue.length){i=0}else{stopAll(L('انتهت القائمة','List finished'));return}
+    if($('loop').checked&&queue.length){i=0}else{finished=true;stopAll(L('انتهت القائمة','List finished'));return}
   }
-  qi=i;var e=queue[i],f=files[key(e.h,e.q)];
+  qi=i;posI=i;finished=false;var e=queue[i],f=files[key(e.h,e.q)];
   var oldURL=curURL;curURL=null;
   var a=$('au');
   if(f.rel){a.src=f.rel}else{curURL=URL.createObjectURL(f);a.src=curURL}
@@ -428,6 +474,7 @@ function go(i){
   var p=a.play();if(p&&p.catch)p.catch(function(){});
   $('now').textContent=(cur==='q'?L('[قصر] ','[Qasr] '):'')+L('الحزب '+e.h+' - الربع '+e.q+' من 4','Hizb '+e.h+' - Quarter '+e.q+' of 4');
   $('sub').textContent=(e.n>1?L('تكرار الحزب '+e.r+' من '+e.n,'Hizb repeat '+e.r+' of '+e.n)+'  |  ':'')+(e.kn>1?L('تكرار الربع '+e.k+' من '+e.kn,'Quarter repeat '+e.k+' of '+e.kn)+'  |  ':'')+L('المقطع '+(i+1)+' من '+queue.length,'Clip '+(i+1)+' of '+queue.length)+(skipNote?'  |  '+skipNote:'');skipNote='';
+  renderLists(orderedSel());
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:L('الحزب '+e.h+' - الربع '+e.q,'Hizb '+e.h+' - Quarter '+e.q),artist:L('الشيخ محمود خليل الحصري','Sheikh Mahmoud Khalil Al-Husary')})}catch(x){}}
 }
 function applySpeed(){
@@ -435,7 +482,7 @@ function applySpeed(){
   a.defaultPlaybackRate=v;a.playbackRate=v;
   a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
 }
-function stopAll(msg){playing=false;qi=-1;$('au').pause();$('now').textContent=msg||L('تم الإيقاف','Stopped');$('sub').textContent=''}
+function stopAll(msg){playing=false;qi=-1;$('au').pause();$('now').textContent=msg||L('تم الإيقاف','Stopped');$('sub').textContent='';renderLists(orderedSel())}
 function jumpHizb(dir){
   if(qi<0)return;
   var e=queue[qi],i=qi;
