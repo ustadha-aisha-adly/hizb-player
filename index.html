@@ -835,6 +835,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     handle.addEventListener('pointerup',endDrag);
     handle.addEventListener('pointercancel',endDrag);
     handle.addEventListener('lostpointercapture',endDrag);
+    r.appendChild(handle); r.appendChild(txt); r.appendChild(up); r.appendChild(dn); r.appendChild(del);
     return r;
   }
   function render(){
