@@ -794,6 +794,15 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     write(read().filter(function(x){return x.id!==id}));
     lastJson=''; render();
   }
+  function durMap(){
+    try{return JSON.parse(localStorage.getItem('wird-pin-dur.v1')||'{}')}catch(e){return {}}
+  }
+  function fmtDur(s){
+    if(!s||!isFinite(s)||s<=0) return '';
+    var arf=function(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})};
+    var m=Math.floor(s/60), sec=Math.round(s%60);
+    return arf(m)+':'+(sec<10?'٠'+arf(sec):arf(sec));
+  }
   function openWird(){
     var nav=document.querySelector('.nav[data-v="wird"]');
     if(nav) nav.click();
@@ -816,6 +825,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     var txt=document.createElement('span'); txt.className='tw-txt';
     txt.appendChild(document.createTextNode(p.label||''));
     if(p.sub){var sm=document.createElement('small'); sm.textContent=p.sub; txt.appendChild(sm)}
+    var dm=durMap(); var dv=dm[p.id];
+    if(dv){var du=document.createElement('small'); du.textContent='⏱ '+fmtDur(dv); txt.appendChild(du)}
     var up=document.createElement('button'); up.type='button'; up.className='tw-btn'; up.textContent='▲'; up.setAttribute('aria-label','طلّعي لفوق');
     var dn=document.createElement('button'); dn.type='button'; dn.className='tw-btn'; dn.textContent='▼'; dn.setAttribute('aria-label','نزّلي تحت');
     var del=document.createElement('button'); del.type='button'; del.className='tw-btn tw-del'; del.textContent='✕'; del.setAttribute('aria-label','شيل');
@@ -858,7 +869,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     host=document.getElementById('todayWird'); if(!host) return;
     if(dragging) return;
     var items=read();
-    var j=JSON.stringify(items);
+    var j=JSON.stringify(items)+'|'+JSON.stringify(durMap());
     if(j===lastJson && host.getAttribute('data-built')==='1') return;
     lastJson=j;
     host.innerHTML='';
@@ -871,6 +882,12 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     var list=document.createElement('div'); list.className='tw-list';
     items.forEach(function(p){list.appendChild(makeRow(p,items))});
     host.appendChild(list);
+    var dm2=durMap(); var tot=0;
+    items.forEach(function(p){tot+=dm2[p.id]||0});
+    if(tot>0){
+      var tl=document.createElement('p'); tl.className='note'; tl.textContent='إجمالي القايمة ⏱ '+fmtDur(tot);
+      host.appendChild(tl);
+    }
     var play=document.createElement('button');
     play.type='button'; play.className='tw-play'; play.textContent='▶ شغّل الكل بالترتيب';
     play.onclick=function(){
