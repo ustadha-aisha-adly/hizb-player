@@ -85,6 +85,10 @@ audio{width:100%;height:34px;margin:2px 0}
 #bar .row{margin:4px 0 0;gap:6px;flex-wrap:nowrap}
 #bar .row button{flex:1;min-width:0;min-height:52px;padding:6px;font-size:17px}
 #bar #play{flex:2;background:var(--pur);font-size:19px}
+#wirdLive{display:flex;align-items:center;gap:8px;background:#0f7a67;color:#fff;border-radius:12px;padding:6px 10px;margin:0 0 6px;font-size:15px}
+#wirdLive[hidden]{display:none}
+#wirdLive span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wirdLive button{flex:0 0 auto;background:#fff;color:#0f7a67;border:0;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;min-height:38px}
 #spd{display:flex;gap:6px;align-items:center;font-size:14px;margin:2px 0 0!important}
 #spd select{min-height:36px;padding:2px 6px}
 @media(min-width:900px){
@@ -238,6 +242,7 @@ body.wide #side{width:min(96vw,440px)}
 
 <div id="pg" hidden><div class="pgh"><b id="pgT"></b><button id="pgX" type="button">✕</button></div><div id="pgBody"></div></div>
 <div id="bar">
+<div id="wirdLive" hidden><span id="wirdLiveT"></span><button id="wirdLiveBtn" type="button">افتحي المشغّل ›</button></div>
 <div id="now" data-en="Not started">لم يبدأ التشغيل</div>
 <div id="sub"></div>
 <audio id="au" controls></audio>
@@ -812,6 +817,25 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     var nav=document.querySelector('.nav[data-v="wird"]');
     if(nav) nav.click();
   }
+  (function(){
+    var live=document.getElementById('wirdLive');
+    var liveT=document.getElementById('wirdLiveT');
+    var liveBtn=document.getElementById('wirdLiveBtn');
+    if(!live||!liveT||!liveBtn) return;
+    liveBtn.onclick=function(){ openWird(); };
+    window.addEventListener('message',function(ev){
+      var fr=document.getElementById('wirdFrame');
+      if(!fr||ev.source!==fr.contentWindow) return;
+      var d=ev.data||{};
+      if(d.type!=='wird-state') return;
+      if(d.playing){
+        liveT.textContent='شغّال دلوقتي: '+(d.label||'الورد');
+        live.hidden=false;
+      } else {
+        live.hidden=true;
+      }
+    });
+  })();
   function playOne(id){
     var fr=document.getElementById('wirdFrame');
     var post=function(){try{if(fr&&fr.contentWindow) fr.contentWindow.postMessage({type:'wird-play',id:id},'*')}catch(e){}};
