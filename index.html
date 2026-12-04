@@ -752,6 +752,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
 #todayWird .tw-btn:disabled{opacity:.35}
 #todayWird .tw-handle{cursor:grab;touch-action:none;letter-spacing:-2px}
 #todayWird .tw-del{color:#b23b5e}
+#todayWird .tw-play{width:100%;margin-top:8px;min-height:46px;border:0;border-radius:12px;background:#2db39a;color:#fff;font-weight:700;font-size:15px}
 </style>
 <script>
 (function(){
@@ -855,6 +856,16 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     var list=document.createElement('div'); list.className='tw-list';
     items.forEach(function(p){list.appendChild(makeRow(p,items))});
     host.appendChild(list);
+    var play=document.createElement('button');
+    play.type='button'; play.className='tw-play'; play.textContent='▶ شغّل الكل بالترتيب';
+    play.onclick=function(){
+      var fr=document.getElementById('wirdFrame');
+      var post=function(){try{if(fr&&fr.contentWindow) fr.contentWindow.postMessage({type:'wird-queue'},'*')}catch(e){}};
+      post(); window.setTimeout(post,700); window.setTimeout(post,1800);
+      var nav=document.querySelector('.nav[data-v="wird"]');
+      if(nav) nav.click();
+    };
+    host.appendChild(play);
     host.setAttribute('data-built','1');
     var ml=document.getElementById('myList');
     if(ml){
