@@ -33,7 +33,7 @@ progress{width:100%;height:14px;accent-color:var(--pink);margin:4px 0}
 <header><h1>👂 time</h1><a href="index.html">‹ رجوع</a></header>
 <main>
 <div id="stored"></div>
-<p class="note">ما بيتنزل أي ملف إلا لما تضغطي «تنزيل». بعد التنزيل يشتغل بدون إنترنت. الحذف بيرجّع المساحة.</p>
+<p class="note">ما بيتنزل أي ملف إلا لما تضغطي «تنزيل». بعد التنزيل يشتغل بدون إنترنت. الحذف بيرجّع المساحة. «➕ للقائمة» بيضيف الدرس لقائمتك في الرئيسية مع الأحزاب، وتقدري ترتبيهم هناك.</p>
 <div id="list"></div>
 </main>
 <script>
@@ -125,7 +125,7 @@ var ITEMS=[
 ];
 ITEMS.forEach(function(it){it.parts=it.parts.map(DRV)});
 var $=function(i){return document.getElementById(i)};
-function mb(b){return (b/1e6).toFixed(1)+' MB'}
+function mb(b){return '⁦'+(b/1e6).toFixed(1)+' MB⁩'}
 function dur(s){var h=Math.floor(s/3600),m=Math.round((s%3600)/60);if(m===60){h++;m=0}return h?(m?h+' س '+m+' د':h+' س'):m+' د'}
 var urls={};
 function cacheOpen(){return window.caches?caches.open(CACHE):Promise.reject(new Error('nocache'))}
@@ -136,18 +136,29 @@ function refreshStored(){
  return sizes().then(function(a){var t=0,n=0;a.forEach(function(x){if(x){t+=x;n++}});
   $('stored').textContent='المخزّن على جهازك: '+(n?mb(t)+' · '+n+' من '+ITEMS.length:'لا شيء (0 MB)');return a});
 }
+function selRead(){try{return JSON.parse(localStorage.getItem('hizbSel')||'null')||{}}catch(e){return {}}}
+function inList(it){var j=selRead();return (j.s||[]).indexOf('L:'+it.id)>=0}
+function toggleList(it){
+ try{var j=selRead();j.s=j.s||[];var t='L:'+it.id,i=j.s.indexOf(t);
+ if(i>=0)j.s.splice(i,1);else j.s.push(t);j.lo=false;
+ var m={};try{m=JSON.parse(localStorage.getItem('timeLessons')||'{}')||{}}catch(e){}
+ m[t]={title:it.title,who:it.who,file:it.file,bytes:it.bytes,secs:it.secs,parts:it.parts};
+ localStorage.setItem('timeLessons',JSON.stringify(m));localStorage.setItem('hizbSel',JSON.stringify(j))}catch(e){}
+ update();
+}
 function render(){
  var L=$('list');L.innerHTML='';var lastSec='';
  ITEMS.forEach(function(it){
   if(it.sec!==lastSec){lastSec=it.sec;var h=document.createElement('h3');h.className='sec';h.textContent=it.sec;L.appendChild(h)}
   var d=document.createElement('div');d.className='it';d.id='it-'+it.id;
-  d.innerHTML='<h2></h2><div class="meta"></div><div class="st"></div><div class="btns"><button class="play">▶ تشغيل</button><button class="dl sec">⬇ تنزيل</button><button class="del sec">🗑 حذف</button></div><div class="prog"></div><div class="pl"></div>';
+  d.innerHTML='<h2></h2><div class="meta"></div><div class="st"></div><div class="btns"><button class="play">▶ تشغيل</button><button class="dl sec">⬇ تنزيل</button><button class="del sec">🗑 حذف</button><button class="ad sec">➕ للقائمة</button></div><div class="prog"></div><div class="pl"></div>';
   d.querySelector('h2').textContent=it.title;
   d.querySelector('.meta').textContent=it.who+' · '+dur(it.secs)+' · '+mb(it.bytes);
   L.appendChild(d);
   d.querySelector('.dl').onclick=function(){download(it,d)};
   d.querySelector('.del').onclick=function(){remove(it,d)};
   d.querySelector('.play').onclick=function(){play(it,d)};
+  d.querySelector('.ad').onclick=function(){toggleList(it)};
  });
  update();
 }
@@ -156,6 +167,7 @@ function update(){
   var d=$('it-'+it.id),has=!!a[i];
   d.querySelector('.st').textContent=has?'✔ منزّل على جهازك ('+mb(a[i])+') · يشتغل بدون إنترنت':'غير منزّل · أول تشغيل أو تنزيل هيخزّنه على جهازك';
   d.querySelector('.dl').disabled=has;d.querySelector('.del').disabled=!has;
+  var il=inList(it);d.querySelector('.ad').textContent=il?'✔ في قائمتي (إزالة)':'➕ للقائمة';
  })});
 }
 function play(it,d){
