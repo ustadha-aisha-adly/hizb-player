@@ -761,8 +761,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
       if(p.sub){var sm=document.createElement('small');sm.style.cssText='display:block;color:#6b6b6b';sm.textContent=p.sub;chip.appendChild(sm)}
       host.appendChild(chip);
     });
-    var st=document.getElementById('listState');
-    if(st){st.style.display=/فارغة/.test(st.textContent||'')?'none':''}
+    var ml=document.getElementById('myList');
+    if(ml){var ps=ml.querySelectorAll('p.note');for(var i=0;i<ps.length;i++){if((ps[i].textContent||'').indexOf('فارغة')>=0)ps[i].style.display='none'}}
   }
   window.addEventListener('load',render);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
