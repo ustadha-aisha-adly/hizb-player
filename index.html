@@ -184,6 +184,7 @@ body.wide #side{width:min(96vw,440px)}
 
 <section id="v-home" class="view">
 <h2 data-en="My list">قائمتي</h2>
+<div id="todayWird" class="card2" style="margin:0 0 12px;text-align:right"></div>
 <div id="listState" class="note"></div>
 <div id="progLine" class="prog"></div>
 <div id="myList"></div>
@@ -738,6 +739,33 @@ function renderPages(h,list){
 function clampH(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,60)}
 init();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+
+<script>
+(function(){
+  function iso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function pins(){
+    try{var raw=localStorage.getItem('wird-today.v1');if(!raw)return [];var o=JSON.parse(raw);
+      if(!o||o.date!==iso()||!Array.isArray(o.items))return [];return o.items}catch(e){return []}
+  }
+  function render(){
+    var host=document.getElementById('todayWird');if(!host)return;
+    var items=pins();host.innerHTML='';
+    var h=document.createElement('b');h.style.display='block';h.style.marginBottom='8px';
+    h.textContent='اللي محدد النهاردة';host.appendChild(h);
+    if(!items.length){var n=document.createElement('span');n.className='note';n.textContent='لسه مفيش حاجة متحددة من الورد. حددي من «الورد اليومي» وهتلاقيها هنا.';host.appendChild(n);return}
+    items.forEach(function(p){
+      var chip=document.createElement('span');
+      chip.style.cssText='display:inline-block;background:#eefaf8;border:1px solid #bfe6e1;border-radius:12px;padding:6px 10px;margin:0 0 6px 6px;font-size:14px';
+      chip.appendChild(document.createTextNode(p.label||''));
+      if(p.sub){var sm=document.createElement('small');sm.style.cssText='display:block;color:#6b6b6b';sm.textContent=p.sub;chip.appendChild(sm)}
+      host.appendChild(chip);
+    });
+  }
+  window.addEventListener('load',render);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+  setInterval(render,4000);
+})();
 </script>
 </body>
 </html>
