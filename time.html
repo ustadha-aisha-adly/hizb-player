@@ -27,6 +27,7 @@ audio{width:100%;margin-top:10px}
 progress{width:100%;height:14px;accent-color:var(--pink);margin:4px 0}
 .err{color:#a3133f}
 </style>
+<style>h3.sec{margin:18px 0 8px;font-size:17px;color:var(--pink2)}</style>
 </head>
 <body>
 <header><h1>👂 time</h1><a href="index.html">‹ رجوع</a></header>
@@ -39,11 +40,14 @@ progress{width:100%;height:14px;accent-color:var(--pink);margin:4px 0}
 (function(){
 var CACHE='time-audio-v1';
 var KEY='AIzaSyBND1N-AuFkAE-mTM1iEg6yogGMrY2x568';
-var DRV=function(id){return 'https://www.googleapis.com/drive/v3/files/'+id+'?alt=media&key='+KEY};
+var DRV=function(id){return /^https:/.test(id)?id:'https://www.googleapis.com/drive/v3/files/'+id+'?alt=media&key='+KEY};
 var ITEMS=[
- {id:'jaber-quwa-nafsiya',file:'time-audio/quwa-nafsiya-aljaber.mp3',title:'بناء القوة النفسية',who:'د. خالد بن حمد الجابر · بودكاست «بدون ورق»',bytes:28706923,secs:7177,
-  parts:[DRV('14TcSjWj9iEvvBWZhuxAPiP8LhJAVHvPV'),DRV('1MXWYAyZnchMcMyRtpwYx0kHdEOaRy5FK'),DRV('1CTKboWvepArl3NpAWF2XwYnUTp72j8Ou')]}
+ {id:"jaber-quwa-nafsiya",file:"time-audio/quwa-nafsiya-aljaber.mp3",title:"بناء القوة النفسية",who:"د. خالد بن حمد الجابر · بودكاست «بدون ورق»",bytes:28706923,secs:7177,sec:"بودكاست «بدون ورق»",parts:["14TcSjWj9iEvvBWZhuxAPiP8LhJAVHvPV", "1MXWYAyZnchMcMyRtpwYx0kHdEOaRy5FK", "1CTKboWvepArl3NpAWF2XwYnUTp72j8Ou"]},
+ {id:"amsyat-01",file:"time-audio/amsyat-01.mp3",title:"أنماط التدين المعاصر 2",who:"أمسيات تربوية · د. أحمد عبد المنعم",bytes:11216549,secs:3738,sec:"أمسيات تربوية · د. أحمد عبد المنعم",parts:["15aQT_bV6NBaAgJnzPjwZAWo7NBjIKEjr"]},
+ {id:"amsyat-02",file:"time-audio/amsyat-02.mp3",title:"أنماط التدين المعاصر 1",who:"أمسيات تربوية · د. أحمد عبد المنعم",bytes:10552554,secs:3517,sec:"أمسيات تربوية · د. أحمد عبد المنعم",parts:["1jgIU96m66IwYFxIdM-EaXYQb7LQ0a9pf"]},
+ {id:"amsyat-03",file:"time-audio/amsyat-03.mp3",title:"أثر وسائل التواصل على الدعوة والدعاة",who:"أمسيات تربوية · د. أحمد عبد المنعم",bytes:15937652,secs:5312,sec:"أمسيات تربوية · د. أحمد عبد المنعم",parts:["1eni6UIwb8-muDxRdD_YijGqy9D6cJ6Gw"]}
 ];
+ITEMS.forEach(function(it){it.parts=it.parts.map(DRV)});
 var $=function(i){return document.getElementById(i)};
 function mb(b){return (b/1e6).toFixed(1)+' MB'}
 function dur(s){var h=Math.floor(s/3600),m=Math.round((s%3600)/60);if(m===60){h++;m=0}return h?(m?h+' س '+m+' د':h+' س'):m+' د'}
@@ -57,8 +61,9 @@ function refreshStored(){
   $('stored').textContent='المخزّن على جهازك: '+(n?mb(t)+' · '+n+' من '+ITEMS.length:'لا شيء (0 MB)');return a});
 }
 function render(){
- var L=$('list');L.innerHTML='';
+ var L=$('list');L.innerHTML='';var lastSec='';
  ITEMS.forEach(function(it){
+  if(it.sec!==lastSec){lastSec=it.sec;var h=document.createElement('h3');h.className='sec';h.textContent=it.sec;L.appendChild(h)}
   var d=document.createElement('div');d.className='it';d.id='it-'+it.id;
   d.innerHTML='<h2></h2><div class="meta"></div><div class="st"></div><div class="btns"><button class="play">▶ تشغيل</button><button class="dl sec">⬇ تنزيل</button><button class="del sec">🗑 حذف</button></div><div class="prog"></div><div class="pl"></div>';
   d.querySelector('h2').textContent=it.title;
