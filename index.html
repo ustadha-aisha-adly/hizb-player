@@ -752,6 +752,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
 #todayWird .tw-btn:disabled{opacity:.35}
 #todayWird .tw-handle{cursor:grab;touch-action:none;letter-spacing:-2px}
 #todayWird .tw-del{color:#b23b5e}
+#todayWird .tw-playone{background:#2db39a;border-color:#2db39a;color:#fff}
 #todayWird .tw-play{width:100%;margin-top:8px;min-height:46px;border:0;border-radius:12px;background:#2db39a;color:#fff;font-weight:700;font-size:15px}
 </style>
 <script>
@@ -793,8 +794,22 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     write(read().filter(function(x){return x.id!==id}));
     lastJson=''; render();
   }
+  function openWird(){
+    var nav=document.querySelector('.nav[data-v="wird"]');
+    if(nav) nav.click();
+  }
+  function playOne(id){
+    var fr=document.getElementById('wirdFrame');
+    var post=function(){try{if(fr&&fr.contentWindow) fr.contentWindow.postMessage({type:'wird-play',id:id},'*')}catch(e){}};
+    post(); window.setTimeout(post,700); window.setTimeout(post,1800);
+    openWird();
+  }
   function makeRow(p,items){
     var r=document.createElement('div'); r.className='tw-row'; r.setAttribute('data-pin',p.id);
+    var play=document.createElement('button');
+    play.type='button'; play.className='tw-btn tw-playone'; play.textContent='▶';
+    play.setAttribute('aria-label','شغّل ' + (p.label||''));
+    play.onclick=function(){playOne(p.id)};
     var handle=document.createElement('button');
     handle.type='button'; handle.className='tw-btn tw-handle'; handle.textContent='⋮⋮';
     handle.setAttribute('aria-label','اسحبي للترتيب');
@@ -836,7 +851,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
     handle.addEventListener('pointerup',endDrag);
     handle.addEventListener('pointercancel',endDrag);
     handle.addEventListener('lostpointercapture',endDrag);
-    r.appendChild(handle); r.appendChild(txt); r.appendChild(up); r.appendChild(dn); r.appendChild(del);
+    r.appendChild(play); r.appendChild(handle); r.appendChild(txt); r.appendChild(up); r.appendChild(dn); r.appendChild(del);
     return r;
   }
   function render(){
@@ -862,8 +877,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.
       var fr=document.getElementById('wirdFrame');
       var post=function(){try{if(fr&&fr.contentWindow) fr.contentWindow.postMessage({type:'wird-queue'},'*')}catch(e){}};
       post(); window.setTimeout(post,700); window.setTimeout(post,1800);
-      var nav=document.querySelector('.nav[data-v="wird"]');
-      if(nav) nav.click();
+      openWird();
     };
     host.appendChild(play);
     host.setAttribute('data-built','1');
