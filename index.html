@@ -741,32 +741,129 @@ init();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 
+<style>
+#todayWird .tw-head{display:block;margin-bottom:8px}
+#todayWird .tw-list{display:flex;flex-direction:column;gap:8px}
+#todayWird .tw-row{display:flex;align-items:center;gap:6px;background:#eefaf8;border:1px solid #bfe6e1;border-radius:12px;padding:6px 8px;font-size:14px}
+#todayWird .tw-row.is-drag{box-shadow:0 6px 18px rgba(0,0,0,.15)}
+#todayWird .tw-txt{flex:1;min-width:0}
+#todayWird .tw-txt small{display:block;color:#6b6b6b;font-size:12px}
+#todayWird .tw-btn{min-width:36px;min-height:36px;padding:0;border:1px solid #bfe6e1;border-radius:10px;background:#fff;color:#0f7a67;font-size:14px;font-weight:700;line-height:1}
+#todayWird .tw-btn:disabled{opacity:.35}
+#todayWird .tw-handle{cursor:grab;touch-action:none;letter-spacing:-2px}
+#todayWird .tw-del{color:#b23b5e}
+</style>
 <script>
 (function(){
+  var KEY='wird-today.v1';
+  var host=null, dragging=null, lastJson='';
   function iso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  function pins(){
-    try{var raw=localStorage.getItem('wird-today.v1');if(!raw)return [];var o=JSON.parse(raw);
-      if(!o||o.date!==iso()||!Array.isArray(o.items))return [];return o.items}catch(e){return []}
+  function read(){
+    try{
+      var raw=localStorage.getItem(KEY); if(!raw) return [];
+      var o=JSON.parse(raw);
+      if(!o||o.date!==iso()||!Array.isArray(o.items)) return [];
+      return o.items;
+    }catch(e){return []}
+  }
+  function write(items){
+    try{localStorage.setItem(KEY,JSON.stringify({date:iso(),items:items}))}catch(e){}
+    lastJson=JSON.stringify(items);
+  }
+  function reorder(arr,id,targetId){
+    var from=-1,to=-1,i;
+    for(i=0;i<arr.length;i++){if(arr[i].id===id)from=i;if(arr[i].id===targetId)to=i}
+    if(from<0||to<0||from===to) return false;
+    var m=arr.splice(from,1)[0]; arr.splice(to,0,m); return true;
+  }
+  function paint(items){
+    var list=host?host.querySelector('.tw-list'):null; if(!list) return;
+    items.forEach(function(p){var el=list.querySelector('[data-pin="'+p.id+'"]'); if(el) list.appendChild(el)});
+  }
+  function move(id,dir){
+    var arr=read(),i=-1,k;
+    for(k=0;k<arr.length;k++){if(arr[k].id===id)i=k}
+    var t=i+dir;
+    if(i<0||t<0||t>=arr.length) return;
+    var m=arr.splice(i,1)[0]; arr.splice(t,0,m);
+    write(arr); lastJson=''; render();
+  }
+  function removePin(id){
+    write(read().filter(function(x){return x.id!==id}));
+    lastJson=''; render();
+  }
+  function makeRow(p,items){
+    var r=document.createElement('div'); r.className='tw-row'; r.setAttribute('data-pin',p.id);
+    var handle=document.createElement('button');
+    handle.type='button'; handle.className='tw-btn tw-handle'; handle.textContent='⋮⋮';
+    handle.setAttribute('aria-label','اسحبي للترتيب');
+    var txt=document.createElement('span'); txt.className='tw-txt';
+    txt.appendChild(document.createTextNode(p.label||''));
+    if(p.sub){var sm=document.createElement('small'); sm.textContent=p.sub; txt.appendChild(sm)}
+    var up=document.createElement('button'); up.type='button'; up.className='tw-btn'; up.textContent='▲'; up.setAttribute('aria-label','طلّعي لفوق');
+    var dn=document.createElement('button'); dn.type='button'; dn.className='tw-btn'; dn.textContent='▼'; dn.setAttribute('aria-label','نزّلي تحت');
+    var del=document.createElement('button'); del.type='button'; del.className='tw-btn tw-del'; del.textContent='✕'; del.setAttribute('aria-label','شيل');
+    var pos=function(){var a=read(),j;for(j=0;j<a.length;j++){if(a[j].id===p.id)return j}return -1};
+    up.disabled=pos()<=0; dn.disabled=pos()>=items.length-1;
+    up.onclick=function(){move(p.id,-1)};
+    dn.onclick=function(){move(p.id,1)};
+    del.onclick=function(){removePin(p.id)};
+    handle.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      dragging=p.id;
+      try{handle.setPointerCapture(e.pointerId)}catch(err){}
+      r.classList.add('is-drag');
+      r.style.pointerEvents='none';
+    });
+    handle.addEventListener('pointermove',function(e){
+      if(!dragging) return;
+      var under=document.elementFromPoint(e.clientX,e.clientY);
+      var target=under&&under.closest?under.closest('[data-pin]'):null;
+      if(!target||target===r) return;
+      var tid=target.getAttribute('data-pin');
+      if(!tid||tid===dragging) return;
+      var arr=read();
+      if(reorder(arr,dragging,tid)){write(arr); paint(arr)}
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging=null;
+      r.classList.remove('is-drag');
+      r.style.pointerEvents='';
+      lastJson=''; render();
+    }
+    handle.addEventListener('pointerup',endDrag);
+    handle.addEventListener('pointercancel',endDrag);
+    handle.addEventListener('lostpointercapture',endDrag);
+    return r;
   }
   function render(){
-    var host=document.getElementById('todayWird');if(!host)return;
-    var items=pins();host.innerHTML='';
-    var h=document.createElement('b');h.style.display='block';h.style.marginBottom='8px';
-    h.textContent='اللي محدد النهاردة';host.appendChild(h);
-    if(!items.length){var n=document.createElement('span');n.className='note';n.textContent='لسه مفيش حاجة متحددة من الورد. حددي من «الورد اليومي» وهتلاقيها هنا.';host.appendChild(n);return}
-    items.forEach(function(p){
-      var chip=document.createElement('span');
-      chip.style.cssText='display:inline-block;background:#eefaf8;border:1px solid #bfe6e1;border-radius:12px;padding:6px 10px;margin:0 0 6px 6px;font-size:14px';
-      chip.appendChild(document.createTextNode(p.label||''));
-      if(p.sub){var sm=document.createElement('small');sm.style.cssText='display:block;color:#6b6b6b';sm.textContent=p.sub;chip.appendChild(sm)}
-      host.appendChild(chip);
-    });
+    host=document.getElementById('todayWird'); if(!host) return;
+    if(dragging) return;
+    var items=read();
+    var j=JSON.stringify(items);
+    if(j===lastJson && host.getAttribute('data-built')==='1') return;
+    lastJson=j;
+    host.innerHTML='';
+    var h=document.createElement('b'); h.className='tw-head'; h.textContent='اللي محدد النهاردة'; host.appendChild(h);
+    if(!items.length){
+      var n=document.createElement('span'); n.className='note';
+      n.textContent='لسه مفيش حاجة متحددة من الورد. حددي من «الورد اليومي» وهتلاقيها هنا.';
+      host.appendChild(n); host.setAttribute('data-built','1'); return;
+    }
+    var list=document.createElement('div'); list.className='tw-list';
+    items.forEach(function(p){list.appendChild(makeRow(p,items))});
+    host.appendChild(list);
+    host.setAttribute('data-built','1');
     var ml=document.getElementById('myList');
-    if(ml){var ps=ml.querySelectorAll('p.note');for(var i=0;i<ps.length;i++){if((ps[i].textContent||'').indexOf('فارغة')>=0)ps[i].style.display='none'}}
+    if(ml){
+      var ps=ml.querySelectorAll('p.note'),i;
+      for(i=0;i<ps.length;i++){if((ps[i].textContent||'').indexOf('فارغة')>=0) ps[i].style.display='none'}
+    }
   }
-  window.addEventListener('load',render);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
-  setInterval(render,4000);
+  window.addEventListener('load',function(){lastJson=''; render()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){lastJson=''; render()}});
+  setInterval(function(){if(!dragging) render()},3000);
 })();
 </script>
 </body>
