@@ -57,7 +57,7 @@ a.pdflink{display:block;text-align:center;text-decoration:none;background:#fff;c
     <button class="sec" id="next">⏭ التالية</button>
   </div>
   <div class="prow">
-    <a id="pdfNow" class="pdflink" href="surahs-pdf.html?n=51" target="_blank" rel="noopener">📄 PDF نص السورة</a>
+    <a id="pdfNow" class="pdflink" href="surahs-pdf.html?n=51" target="_blank" rel="noopener">📖 مصحف السورة</a>
   </div>
 </div>
 
@@ -109,7 +109,7 @@ function drawGrid(){
     nm=nameOf(i);
     if(q && nm.indexOf(q)<0 && String(i)!==q) continue;
     h+='<div class="cell"><button type="button" data-n="'+i+'"'+(pl.indexOf(i)>-1?' class="on"':'')+'>'+nm+'<small>'+AY[i-1]+' آية</small></button>'+
-       '<a class="pdfb" href="surahs-pdf.html?n='+i+'" target="_blank" rel="noopener">📄</a></div>';
+       '<a class="pdfb" href="surahs-pdf.html?n='+i+'" target="_blank" rel="noopener">📖</a></div>';
   }
   $('grid').innerHTML=h||'<p>لا نتيجة</p>';
   var bs=$('grid').getElementsByTagName('button');
