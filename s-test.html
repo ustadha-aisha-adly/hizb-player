@@ -597,7 +597,7 @@ function go(i){
   applySpeed();
   var p=a.play();if(p&&p.catch)p.catch(function(){});
   if(e.L){var lm0=lesMap()[e.h];$('now').textContent='🎧 '+(lm0?lm0.title:L('درس','Lesson'))}else $('now').textContent=(surahNow?L('سورة ','Surah ')+surahNow.name+' · ':'')+(cur==='q'?L('[قصر] ','[Qasr] '):'')+L('الحزب '+e.h+' - الربع '+e.q+' من 4','Hizb '+e.h+' - Quarter '+e.q+' of 4');
-  $('sub').textContent=(surahNow?surahSub():'')+(e.L?'':'')+(e.n>1?L('تكرار الحزب '+e.r+' من '+e.n,'Hizb repeat '+e.r+' of '+e.n)+'  |  ':'')+(e.kn>1?L('تكرار الربع '+e.k+' من '+e.kn,'Quarter repeat '+e.k+' of '+e.kn)+'  |  ':'')+L('المقطع '+(i+1)+' من '+queue.length,'Clip '+(i+1)+' of '+queue.length)+(skipNote?'  |  '+skipNote:'');skipNote='';
+  $('sub').textContent=(surahNow?sqSub():'')+(e.L?'':'')+(e.n>1?L('تكرار الحزب '+e.r+' من '+e.n,'Hizb repeat '+e.r+' of '+e.n)+'  |  ':'')+(e.kn>1?L('تكرار الربع '+e.k+' من '+e.kn,'Quarter repeat '+e.k+' of '+e.kn)+'  |  ':'')+L('المقطع '+(i+1)+' من '+queue.length,'Clip '+(i+1)+' of '+queue.length)+(skipNote?'  |  '+skipNote:'');skipNote='';
   renderLists(orderedSel());
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=e.L?new MediaMetadata({title:(lesMap()[e.h]||{title:'Lesson'}).title,artist:(lesMap()[e.h]||{who:''}).who}):new MediaMetadata({title:L('الحزب '+e.h+' - الربع '+e.q,'Hizb '+e.h+' - Quarter '+e.q),artist:L('الشيخ محمود خليل الحصري','Sheikh Mahmoud Khalil Al-Husary')})}catch(x){}}
 }
@@ -959,7 +959,8 @@ function renderSurah(q){
     var n=it[0],ps=SPAGES[n-1][0],pe=SPAGES[n-1][1],qs=sqQuarters(ps,pe),got=0;
     qs.forEach(function(p){if(files[key(p[0],p[1])])got++});
     var d=document.createElement('div');d.className='sr';d.setAttribute('role','button');d.tabIndex=0;
-    d.innerHTML='<span class="nn"></span><div class="tx2"><span class="nm"></span><small></small></div><button type="button" class="pb" aria-label="pages">📖</button>';
+    d.innerHTML='<span class="nn"></span><div class="tx2"><span class="nm"></span><small></small></div><button type="button" class="pb" aria-label="صفحات السورة">📖</button>';
+    d.setAttribute('aria-label','سورة '+SNAMES[n-1]+' - تشغيل');
     d.querySelector('.nn').textContent=n;
     d.querySelector('.nm').textContent=L('سورة ','Surah ')+SNAMES[n-1];
     var sub=L('صفحة ','page ')+ps+(pe>ps?(' - '+pe):'')+' · '+L('الجزء ','juz ')+sqJuz(ps)+' · '+L('الحزب ','hizb ')+sqHizb(ps)+(sqHizb(pe)>sqHizb(ps)?('-'+sqHizb(pe)):'');
