@@ -1077,7 +1077,9 @@ function sStart(){
   if(!it){sStop('القائمة فاضية');return}
   var a=$('sau');
   a.src=sUrl(it.n);
-  var p=a.play();if(p&&p.catch)p.catch(function(){});
+  var p=a.play();
+  if(p&&p.catch)p.catch(function(){sPlaying=false;$('sNow').textContent='المتصفح منع التشغيل';$('sSub').textContent='دوسي ▶ في المشغّل تحت، أو جرّبي تاني'});
+  else setTimeout(function(){if(a.paused){$('sNow').textContent='المتصفح منع التشغيل';$('sSub').textContent='دوسي ▶ في المشغّل تحت'}},1500);
   sPlaying=true;
   $('sNow').textContent='⏳ بتحمّل: '+sName(it.n)+'…';
   sSubUpd();sRenderPl();
@@ -1104,8 +1106,21 @@ function sInitSurahs(){
   sLoad();sRenderRec();sRenderList();sRenderPl();
   $('sRec').onchange=function(){sRec=this.value;sSave();if(sPlaying&&sIdx>=0){sRepDone=0;sStart()}else sSubUpd()};
   $('sSearch').oninput=function(){sRenderList();sRenderTop()};
+  var __sDown=0;
+  $('sList').addEventListener('pointerdown',function(e){
+    var b=e.target.closest?e.target.closest('button[data-n]'):null;if(!b)return;
+    __sDown=Date.now();
+    sPlayOne(parseInt(b.getAttribute('data-n'),10));
+  },true);
+  $('sList').addEventListener('touchstart',function(e){
+    var b=e.target.closest?e.target.closest('button[data-n]'):null;if(!b)return;
+    if(Date.now()-__sDown<800)return;
+    __sDown=Date.now();
+    sPlayOne(parseInt(b.getAttribute('data-n'),10));
+  },{passive:true});
   $('sList').addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('button[data-n]'):null;if(!b)return;
+    if(Date.now()-__sDown<800)return;
     sPlayOne(parseInt(b.getAttribute('data-n'),10));
   });
   $('sSearch').addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){var m=sTopMatch();if(m){sPlayOne(m);this.blur()}}});
