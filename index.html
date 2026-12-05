@@ -247,10 +247,39 @@ body.wide #side{width:min(96vw,440px)}
 <p class="note" data-en="Everything else (choosing hizbs, files, options) is in the ☰ menu. The player is at the bottom.">باقي الأشياء في القائمة ☰ والمشغّل بالأسفل.</p>
 </section>
 
+<style>
+#planTabs{display:flex;gap:8px;margin:4px 0 10px}
+#planTabs .ptab{flex:1;min-height:52px;border:2px solid #f1cde1;background:#fff;color:#0f7a67;border-radius:14px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#planTabs .ptab.on{background:#2db39a;border-color:#2db39a;color:#fff}
+.frwrap{position:relative}
+.frwrap>iframe{display:block;width:100%;height:82vh;min-height:560px;border:0;border-radius:16px;background:#fff}
+.frwrap>iframe.fr-off{position:absolute;inset-inline-start:-10000px;top:0;visibility:hidden}
+</style>
 <section id="v-wird" class="view" hidden>
 <h2 data-en="Daily wird">الورد اليومي</h2>
-<p class="note" data-en="The weekly wird schedule with the six stages, the juz and hizb index, and the page player. It is a separate page inside the app and works on its own.">جدول الأوراد الأسبوعي بالمراحل الستة، وفهرس الأجزاء والأحزاب، ومشغّل الصفحات. صفحة مستقلة جوه التطبيق وتشتغل لوحدها.</p>
-<iframe id="wirdFrame" title="الورد اليومي" allow="autoplay; encrypted-media; fullscreen" src="wird.html" style="width:100%;height:82vh;min-height:560px;border:0;border-radius:16px;background:#fff"></iframe>
+<p class="note" data-en="The weekly plan with the 15-minute timers, and the old wird player.">خطة الأسبوع بالتايمرات والسماع والقراءة، والمشغل القديم في تاب جنبها.</p>
+<div id="planTabs">
+  <button class="ptab on" data-t="plan" type="button">📅 خطة الأسبوع</button>
+  <button class="ptab" data-t="wird" type="button">📖 المشغل</button>
+</div>
+<div class="frwrap">
+  <iframe id="planFrame" title="خطة أورادي" allow="autoplay; encrypted-media; fullscreen" src="plan.html"></iframe>
+  <iframe id="wirdFrame" class="fr-off" title="الورد اليومي" allow="autoplay; encrypted-media; fullscreen" src="wird.html"></iframe>
+</div>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('#planTabs .ptab');
+  var pf=document.getElementById('planFrame'),wf=document.getElementById('wirdFrame');
+  function show(t){
+    var i;
+    for(i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',tabs[i].getAttribute('data-t')===t);
+    if(t==='plan'){pf.classList.remove('fr-off');wf.classList.add('fr-off')}
+    else{wf.classList.remove('fr-off');pf.classList.add('fr-off')}
+  }
+  var i;
+  for(i=0;i<tabs.length;i++){(function(b){b.onclick=function(){show(b.getAttribute('data-t'))}})(tabs[i])}
+})();
+</script>
 </section>
 
 <section id="v-pick" class="view" hidden>
