@@ -25,6 +25,11 @@ audio{width:100%;margin-top:6px}
 #grid button{background:#fff;color:#7a3f5f;border:2px solid #f1cde1;min-height:58px;font-size:16px;line-height:1.3}
 #grid button small{display:block;font-size:11px;font-weight:400;color:#a07a8e}
 #grid button.on{background:#e6f7f3;border-color:var(--teal);color:var(--teal2)}
+.cell{display:flex;gap:4px;align-items:stretch}
+.cell>button:first-child{flex:1;min-width:0}
+.pdfb{flex:0 0 46px;background:#fff;color:var(--teal2);border:2px solid var(--teal);font-size:19px;padding:0}
+.prow{display:flex;gap:8px;margin:8px 0}
+.prow button{flex:1}
 .plist div{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--pink)}
 .plist span{flex:1;font-weight:700}
 .plist button{min-height:40px;padding:2px 10px;background:#fff;color:#b4531a;border:2px solid var(--pink);flex:0 0 auto}
@@ -49,6 +54,9 @@ audio{width:100%;margin-top:6px}
   <div class="row">
     <button class="sec" id="prev">⏮ السابقة</button>
     <button class="sec" id="next">⏭ التالية</button>
+  </div>
+  <div class="prow">
+    <button id="pdfNow" style="background:#fff;color:#0f7a67;border:2px solid #2db39a">📄 PDF نص السورة</button>
   </div>
 </div>
 
@@ -77,6 +85,11 @@ function recName(){var s=$('rec');return s.options[s.selectedIndex].text}
 function url(n){var s=$('rec').value;var p=('00'+n).slice(-3);return 'https://cdn.mp3quran.net/audio/'+s+'/r1/'+p+'.mp3'}
 function loopN(){var v=parseInt($('loop').value,10);if(isNaN(v)||v<1)v=1;return v}
 function say(t){$('msg').textContent=t}
+function openPdf(n){
+  if(!n||n<1||n>114){say('اختاري سورة الأول');return}
+  window.open('surahs-pdf.html?n='+n,'_blank');
+}
+function pdfNow(){var n=(idx>=0&&pl[idx])?pl[idx]:(pl.length?pl[pl.length-1]:0);openPdf(n)}
 function sub(){
   var it=pl[idx]||{};var a=['القارئ: '+recName()];
   if((it.rep||1)>1)a.push('تكرار السورة '+(repDone+1)+' من '+(it.rep||1));
@@ -90,11 +103,16 @@ function drawGrid(){
   for(i=1;i<=114;i++){
     nm=nameOf(i);
     if(q && nm.indexOf(q)<0 && String(i)!==q) continue;
-    h+='<button type="button" data-n="'+i+'"'+(pl.indexOf(i)>-1?' class="on"':'')+'>'+nm+'<small>'+AY[i-1]+' آية</small></button>';
+    h+='<div class="cell"><button type="button" data-n="'+i+'"'+(pl.indexOf(i)>-1?' class="on"':'')+'>'+nm+'<small>'+AY[i-1]+' آية</small></button>'+
+       '<button type="button" class="pdfb" data-pdf="'+i+'">📄</button></div>';
   }
   $('grid').innerHTML=h||'<p>لا نتيجة</p>';
   var bs=$('grid').getElementsByTagName('button');
   for(i=0;i<bs.length;i++){
+    if(bs[i].getAttribute('data-pdf')){
+      bs[i].onclick=function(){openPdf(parseInt(this.getAttribute('data-pdf'),10))};
+      continue;
+    }
     bs[i].onclick=function(){
       var n=parseInt(this.getAttribute('data-n'),10);
       if(pl.indexOf(n)<0){pl.push(n);reps.push(1);drawPl();drawGrid()}
@@ -154,6 +172,7 @@ $('prev').onclick=function(){if(!pl.length)return;idx=Math.max(0,idx-1);repDone=
 $('next').onclick=function(){if(!pl.length)return;idx=Math.min(pl.length-1,idx+1);repDone=0;start()};
 $('playAll').onclick=function(){playAll()};
 $('stopAll').onclick=function(){stop('تم الإيقاف')};
+$('pdfNow').onclick=function(){pdfNow()};
 $('loop').onchange=function(){sub()};
 drawGrid();drawPl();
 </script>
