@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مصحف المدينة — السورة</title>
+<title>مصحف المدينة</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;direction:rtl}
 .bar{position:sticky;top:0;z-index:9;background:#fffdf8;border-bottom:3px solid #c9a227;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bar .t{flex:1;min-width:120px;font-size:15px;font-weight:700;color:#0f7a67;line-height:1.3}
+.bar .t{flex:1;min-width:130px;font-size:15px;font-weight:700;color:#0f7a67;line-height:1.35}
 .bar .t small{display:block;font-weight:400;font-size:11px;color:#8a6d00}
 .bar button{font-family:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;min-height:50px;padding:8px 16px;background:#2db39a;color:#fff;cursor:pointer}
 .bar button.sec{background:#fff;color:#0f7a67;border:2px solid #f1cde1}
@@ -19,6 +19,9 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
 .pg .cap{font-size:11px;color:#8a7a5a;text-align:center;padding:4px 0}
 .hint{font-size:12px;color:#7a6a4a;text-align:center;padding:6px 12px 14px;line-height:1.7}
 .err{color:#a3164f;font-size:15px;padding:16px;text-align:center}
+.txt{background:#fff;border:1px solid #e6dcc2;border-radius:10px;padding:14px;font-family:"Amiri Quran","Traditional Arabic",serif;font-size:23px;line-height:2.3;text-align:justify}
+.txt .n{font-family:system-ui,sans-serif;font-size:12px;color:#8a6d00;border:1px solid #c9a227;border-radius:50%;padding:0 5px;margin:0 4px;vertical-align:6px}
+.txt h3{font-family:system-ui,sans-serif;font-size:14px;color:#0f7a67;margin:0 0 10px}
 @media print{
   .bar,.hint,.pg .cap{display:none!important}
   body{background:#fff}
@@ -37,7 +40,6 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
 </div>
 <div class="wrap" id="doc"></div>
 <div class="hint">صفحات مصحف المدينة النبوية (٦٠٤ صفحات) — لو عايزة تحفظيها PDF اضغطي «📄 حفظ PDF / طباعة» واختاري «حفظ كـ PDF».</div>
-
 <script>
 var PAGES={"1":[1,1],"2":[2,49],"3":[50,76],"4":[77,106],"5":[106,127],"6":[128,150],"7":[151,176],"8":[177,186],"9":[187,207],"10":[208,221],"11":[221,235],"12":[235,248],"13":[249,255],"14":[255,261],"15":[262,267],"16":[267,281],"17":[282,293],"18":[293,304],"19":[305,312],"20":[312,321],"21":[322,331],"22":[332,341],"23":[342,349],"24":[350,359],"25":[359,366],"26":[367,376],"27":[377,385],"28":[385,396],"29":[396,404],"30":[404,410],"31":[411,414],"32":[415,417],"33":[418,427],"34":[428,434],"35":[434,440],"36":[440,445],"37":[446,452],"38":[453,458],"39":[458,467],"40":[467,476],"41":[477,482],"42":[483,489],"43":[489,495],"44":[496,498],"45":[499,502],"46":[502,506],"47":[507,510],"48":[511,515],"49":[515,517],"50":[518,520],"51":[520,523],"52":[523,525],"53":[526,528],"54":[528,531],"55":[531,534],"56":[534,537],"57":[537,541],"58":[542,545],"59":[545,548],"60":[549,551],"61":[551,552],"62":[553,554],"63":[554,555],"64":[556,557],"65":[558,559],"66":[560,561],"67":[562,564],"68":[564,566],"69":[566,568],"70":[568,570],"71":[570,571],"72":[572,573],"73":[574,575],"74":[575,577],"75":[577,578],"76":[578,580],"77":[580,581],"78":[582,583],"79":[583,584],"80":[585,585],"81":[586,586],"82":[587,587],"83":[587,589],"84":[589,589],"85":[590,590],"86":[591,591],"87":[591,592],"88":[592,592],"89":[593,594],"90":[594,594],"91":[595,595],"92":[595,596],"93":[596,596],"94":[596,596],"95":[597,597],"96":[597,597],"97":[598,598],"98":[598,599],"99":[599,599],"100":[599,600],"101":[600,600],"102":[600,600],"103":[601,601],"104":[601,601],"105":[601,601],"106":[602,602],"107":[602,602],"108":[602,602],"109":[603,603],"110":[603,603],"111":[603,603],"112":[604,604],"113":[604,604],"114":[604,604]};
 var NAMES=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "ابراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبإ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الانسان", "المرسلات", "النبإ", "النازعات", "عبس", "التكوير", "الإنفطار", "المطففين", "الإنشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
@@ -46,28 +48,72 @@ function ar(n){var s=''+n,o='',i;for(i=0;i<s.length;i++)o+=AR[+s.charAt(i)];retu
 function pad(n){n=''+n;while(n.length<3)n='0'+n;return n}
 var BASE='https://quran.islam-db.com/public/data/pages/quranpages_1024/images/page';
 var ALT='https://www.mp3quran.net/api/quran_pages_arabic/';
-function q(){var m=location.search.match(/[?&]n=(\d+)/);return m?parseInt(m[1],10):0}
-var n=q();
 var doc=document.getElementById('doc');
-if(!n||!PAGES[n]){doc.innerHTML='<div class="err">مفيش سورة محددة. ارجعي واختاري سورة.</div>'}
-else{
-  var r=PAGES[n],a=r[0],b=r[1],name=NAMES[n-1],i,pg,out='';
-  document.getElementById('ttl').innerHTML='مصحف المدينة — سورة '+name+
-    '<small>صفحة '+ar(a)+' إلى '+ar(b)+' · '+ar(b-a+1)+' صفحة</small>';
-  document.title='مصحف المدينة — سورة '+name;
+function qs(k){var m=location.search.match(new RegExp('[?&]'+k+'=([^&]+)'));return m?decodeURIComponent(m[1]):''}
+function title(t,s){document.getElementById('ttl').innerHTML=t+'<small>'+(s||'')+'</small>';document.title=t}
+function fail(t){doc.innerHTML='<div class="err">'+t+'</div>'}
+function renderPages(a,b,label,sub){
+  var i,out='';
   for(i=a;i<=b;i++){
     out+='<div class="pg"><img loading="lazy" src="'+BASE+pad(i)+'.png" data-p="'+i+'" alt="صفحة '+i+'">'+
          '<div class="cap">صفحة '+ar(i)+'</div></div>';
   }
   doc.innerHTML=out;
   var imgs=doc.getElementsByTagName('img'),k;
-  for(k=0;k<imgs.length;k++){imgs[k].onerror=function(){this.onerror=null;this.src=ALT+this.getAttribute('data-p')+'.png';};}
+  for(k=0;k<imgs.length;k++){
+    imgs[k].onerror=function(){
+      var p=this.getAttribute('data-p');
+      this.onerror=null;
+      this.src=ALT+p+'.png';
+      this.setAttribute('data-alt','1');
+      setTimeout(function(){ if(!this.complete){ } }.bind(this),3000);
+    };
+  }
+  title(label,sub);
   document.getElementById('pr').onclick=function(){
-    var done=0,tot=imgs.length,go=function(){done++;if(done>=tot)window.print();};
-    for(var j=0;j<imgs.length;j++){if(imgs[j].complete)go();else{imgs[j].onload=go;}}
+    var done=0,tot=imgs.length;
+    var go=function(){done++;if(done>=tot)window.print()};
+    for(var j=0;j<imgs.length;j++){
+      if(imgs[j].complete)go();
+      else{imgs[j].addEventListener('load',go);imgs[j].addEventListener('error',go)}
+    }
   };
 }
-document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html';};
+function textFallback(a,b,label,sub){
+  fetch('https://api.quran.com/api/v4/verses/by_page/'+a+'?fields=text_uthmani&per_page=60')
+   .then(function(r){return r.json()})
+   .then(function(d){
+     var v=d.verses||[],h='<div class="txt"><h3>'+label+' — نص الآيات (الصفحة مش متاحة كصورة)</h3>';
+     v.forEach(function(x){
+       h+='<span class="n">'+ar(+x.verse_key.split(':')[1])+'</span>'+x.text_uthmani+' ';
+     });
+     h+='</div>';
+     doc.innerHTML=h;
+   }).catch(function(){fail('تعذّر تحميل الصفحة')});
+  title(label,sub);
+}
+var n=qs('n'), p=qs('p'), from=qs('from'), to=qs('to'), v=qs('v');
+if(n&&PAGES[n]){
+  var r=PAGES[n],nm=NAMES[+n-1];
+  renderPages(r[0],r[1],'مصحف المدينة — سورة '+nm,'صفحة '+ar(r[0])+' إلى '+ar(r[1])+' · '+ar(r[1]-r[0]+1)+' صفحة');
+}else if(p){
+  renderPages(+p,+p,'مصحف المدينة — صفحة '+ar(+p),'صفحة واحدة');
+}else if(from&&to){
+  renderPages(+from,+to,'مصحف المدينة','صفحة '+ar(+from)+' إلى '+ar(+to));
+}else if(v){
+  title('مصحف المدينة','جاري تحديد الصفحة…');
+  fetch('https://api.quran.com/api/v4/verses/by_key/'+v+'?fields=page_number')
+   .then(function(r){return r.json()})
+   .then(function(d){
+     var pg=(d.verse&&d.verse.page_number)||null;
+     if(!pg){fail('مش لاقي الصفحة');return}
+     var parts=v.split(':');
+     renderPages(pg,pg,'مصحف المدينة — '+NAMES[+parts[0]-1]+' '+ar(+parts[1]),'صفحة '+ar(pg));
+   }).catch(function(){fail('تعذّر تحديد الصفحة')});
+}else{
+  fail('مفيش سورة أو صفحة محددة.');
+}
+document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html'};
 </script>
 </body>
 </html>
