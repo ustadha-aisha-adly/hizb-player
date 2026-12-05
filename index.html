@@ -188,7 +188,22 @@ body.wide #side{width:min(96vw,440px)}
 #sRes .smsg{color:#6f6578;font-size:15px;padding:2px 2px 4px}
 #sRes .splay{color:#a3164f;font-weight:700;font-size:14px}
 
-</style>
+
+/* ===== قسم السور ===== */
+#sNow{font-size:19px;font-weight:800;color:#0f7a67;margin-top:6px}
+#sSub{font-size:13px;color:#7a3f5f;margin:4px 0 6px;line-height:1.5}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:320px;overflow-y:auto;padding:6px;border:2px solid var(--pink);border-radius:14px;background:#fffdf8}
+.sbtn{background:#fff;color:#7a3f5f;border:2px solid #f1cde1;border-radius:12px;padding:8px 4px;font-size:15px;font-weight:700;min-height:58px;line-height:1.35}
+.sbtn small{display:block;font-weight:400;font-size:11px;color:#a07a8e}
+.sbtn.on{background:#e6f7f3;border-color:#2db39a;color:#0f7a67}
+.srow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #f1cde1}
+.srow.on{background:#e6f7f3;border-radius:10px}
+.sn{flex:1;font-weight:700;font-size:15px;cursor:pointer;text-align:right}
+.srep{font-size:13px;color:#7a3f5f;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.srep input{width:58px;min-height:40px;text-align:center}
+.sx{background:#fff;color:#b4531a;border:2px solid var(--pink);min-height:40px;padding:2px 10px;font-size:16px;flex:0 0 auto}
+#sau{width:100%;margin-top:8px}
+#sSearch{width:100%;min-height:46px;margin:8px 0;border:2px solid var(--pink);border-radius:12px;padding:8px 12px}</style>
 </head>
 <body>
 <aside id="side">
@@ -197,6 +212,7 @@ body.wide #side{width:min(96vw,440px)}
 <button class="nav on" data-v="home" data-en="🏠 Home">🏠 الرئيسية</button>
 <button class="nav" data-v="wird" data-en="🌿 Daily wird">🌿 الورد اليومي</button>
 <button class="nav" data-v="pick" data-en="✅ Choose hizbs <span class='badge' id='navCnt'></span>">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
+<button class="nav" data-v="surah" data-en="🕌 Surahs">🕌 سور</button>
 <button class="nav" data-v="files" data-en="📁 Files & version">📁 الملفات والنسخة</button>
 <button class="nav" data-v="opts" data-en="⚙️ Play options">⚙️ خيارات التشغيل</button>
 <div class="navh" id="sideHead">My list</div>
@@ -263,11 +279,34 @@ body.wide #side{width:min(96vw,440px)}
 <h2 data-en="Play options">خيارات التشغيل</h2>
 <div class="card2"><label><span data-en="Play order:">ترتيب التشغيل:</span><br>
 <select id="order" style="width:100%"><option value="pick" data-en="In the order I ticked (first, second...)">حسب ترتيب ما اخترتِه (الأول فالثاني...)</option><option value="num" data-en="By hizb number (smallest first)">حسب رقم الحزب (من الأصغر للأكبر)</option></select></label></div>
-<div class="card2"><label><input id="loop" type="checkbox" style="width:24px;height:24px;vertical-align:middle"> <span data-en="Repeat the whole list when it ends">إعادة القائمة كلها بعد الانتهاء</span></label></div>
+<div class="card2"><label><input id="loop" type="checkbox" style="width:24px;height:24px;vertical-align:middle"> <span data-en="Repeat the whole list forever">إعادة القائمة كلها بعد الانتهاء (بلا نهاية)</span></label></div>
+<div class="card2 row" style="margin:10px 0"><span data-en="Repeat the whole list">تكرار القائمة كلها</span> <input id="lrep" type="number" min="1" max="99" value="1"> <span class="note" data-en="time(s)">مرة</span></div>
 <div class="card2 row" style="margin:10px 0"><span data-en="Repeat every hizb">تكرار كل حزب</span> <input id="allRep" type="number" min="1" max="99" value="1"><button id="applyRep" class="sec" style="flex:0 0 auto" data-en="Apply to all">تطبيق على الكل</button></div>
 <details class="card2"><summary class="note" data-en="Quick pick of a consecutive range (optional)">اختيار سريع لمجموعة متتالية (اختياري)</summary>
 <div class="row"><span data-en="From hizb">من حزب</span> <input id="from" type="number" min="1" max="60" value="1"> <span data-en="to">إلى</span> <input id="to" type="number" min="1" max="60" value="2"><button id="addRange" class="sec" style="flex:0 0 auto" data-en="Add">إضافة</button></div></details>
 <p class="note" data-en="Speed and play buttons are in the bottom bar.">السرعة وأزرار التشغيل في الشريط السفلي.</p>
+</section>
+<section id="v-surah" class="view" hidden>
+<h2 data-en="Full surahs">سور كاملة</h2>
+<p class="note" data-en="Pick a surah, add it to the list, then play. Independent from the hizbs.">اختاري السورة، ضيفيها للقائمة، وبعدين شغّلي. القسم ده مستقل عن الأحزاب.</p>
+<div class="card2">
+<label style="display:block;font-weight:700;margin-bottom:6px" data-en="Reciter">القارئ</label>
+<select id="sRec" style="width:100%"></select>
+<input id="sSearch" type="text" placeholder="ابحثي باسم السورة…" data-en-placeholder="Search by surah name…">
+<div id="sList" class="sgrid"></div>
+</div>
+<div class="card2">
+<h3 style="margin:2px 0 8px" data-en="Playlist">قائمة التشغيل <span class="note" id="sCount"></span></h3>
+<div id="sPl"></div>
+<div class="row"><span data-en="Repeat the whole list">تكرار القائمة كلها</span> <input id="sLoop" type="number" min="1" max="99" value="1"> <span class="note" data-en="time(s)">مرة</span></div>
+<div class="row"><button id="sPlayB" type="button" data-en="▶ Play">▶ تشغيل</button><button id="sStopB" type="button" class="sec" data-en="■ Stop">■ إيقاف</button></div>
+</div>
+<div class="card2">
+<div id="sNow" data-en="Nothing playing">لا شيء يعمل</div>
+<div id="sSub"></div>
+<audio id="sau" controls preload="none" playsinline></audio>
+<div class="row"><button id="sPrev" type="button" class="sec" data-en="⏮ Previous">⏮ السابقة</button><button id="sNext" type="button" class="sec" data-en="⏭ Next">⏭ التالية</button></div>
+</div>
 </section>
 </main>
 
@@ -543,7 +582,7 @@ function startPlay(){
   queue=buildQueue(sel,reps,files,qsel,qrep);
   if(!queue.length){$('now').textContent=L('لا توجد ملفات للأحزاب المحددة','No files for the selected hizbs');return}
   selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();
-  sigPlay=sigNow();finished=false;posI=0;
+  sigPlay=sigNow();finished=false;posI=0;hzPass=0;
   playing=true;go(0);
 }
 var goGen=0,advGen=-1;
@@ -552,7 +591,9 @@ function nearEnd(a){var d=a.duration;return isFinite(d)&&d>1&&a.currentTime>=d-0
 function go(i){
   goGen++;
   if(i>=queue.length){
-    if($('loop').checked&&queue.length){i=0}else{finished=true;stopAll(L('انتهت القائمة','List finished'));return}
+    if($('loop').checked&&queue.length){i=0}
+    else if(queue.length&&hzLrep()>1&&hzPass+1<hzLrep()){hzPass++;i=0}
+    else{finished=true;stopAll(L('انتهت القائمة','List finished'));return}
   }
   qi=i;posI=i;finished=false;var e=queue[i],f=files[key(e.h,e.q)];
   var oldURL=curURL;curURL=null;
@@ -714,7 +755,7 @@ function syncChev(){var navs=document.querySelectorAll('.nav');for(var i=0;i<nav
 function showView(v){
   if(v!=='home'&&v===openPanel&&document.body.classList.contains('menu'))v='home';
   var panel=(v==='home')?'':v;openPanel=panel;
-  ['pick','files','opts','wird'].forEach(function(n){
+  ['pick','files','opts','wird','surah'].forEach(function(n){
     var el=$('v-'+n);
     if(n==='wird'){el.hidden=false;el.classList.toggle('offstage',n!==panel)}
     else{el.hidden=(n!==panel)}
@@ -729,7 +770,7 @@ function showView(v){
 var stk=[];
 function openLayer(n){stk.push(n);try{history.pushState({l:stk.length},'')}catch(e){}}
 function hideLayer(n){
-  if(n==='menu'){document.body.classList.remove('menu','wide');openPanel='';['pick','files','opts','wird'].forEach(function(x){$('v-'+x).hidden=true});syncChev()}
+  if(n==='menu'){document.body.classList.remove('menu','wide');openPanel='';['pick','files','opts','wird','surah'].forEach(function(x){$('v-'+x).hidden=true});syncChev()}
   if(n==='pages'){pgHide()}
 }
 var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,600];
@@ -948,6 +989,134 @@ function sqHook(){
 function clampH(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,60)}
 init();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+/* ================= قسم السور (سور كاملة) ================= */
+var AYAHS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+var RECS=[['ali-jaber','الشيخ علي جابر','Sheikh Ali Jaber'],['abdulrahman-sudais','الشيخ عبدالرحمن السديس','Sheikh Abdulrahman Al-Sudais'],['mishary-alafasy','الشيخ مشاري العفاسي','Sheikh Mishary Alafasy']];
+var sRec='ali-jaber', sPl=[], sIdx=-1, sRepDone=0, sPass=0, sPlaying=false, sGen=0;
+var hzPass=0;
+function hzLrep(){var el=$('lrep');var v=el?parseInt(el.value,10):1;return (isNaN(v)||v<1)?1:v}
+function sName(n){return (typeof SNAMES!=='undefined'&&SNAMES[n-1])?SNAMES[n-1]:('سورة '+n)}
+function recName(){for(var i=0;i<RECS.length;i++)if(RECS[i][0]===sRec)return RECS[i][1];return sRec}
+function sLoopRep(){var el=$('sLoop');var v=el?parseInt(el.value,10):1;return (isNaN(v)||v<1)?1:v}
+function sUrl(n){return 'https://cdn.mp3quran.net/audio/'+sRec+'/r1/'+('00'+n).slice(-3)+'.mp3'}
+function sSave(){try{localStorage.setItem('surahSel_v1',JSON.stringify({r:sRec,p:sPl,lr:sLoopRep()}))}catch(e){}}
+function sLoad(){
+  try{var d=JSON.parse(localStorage.getItem('surahSel_v1')||'null');
+    if(d){if(d.r)sRec=d.r;if(d.p&&d.p.length)sPl=d.p.map(function(x){return {n:x.n,rep:x.rep||1}});if(d.lr)$('sLoop').value=d.lr}
+  }catch(e){}
+}
+function sRenderRec(){
+  var h='';for(var i=0;i<RECS.length;i++)h+='<option value="'+RECS[i][0]+'"'+(RECS[i][0]===sRec?' selected':'')+'>'+RECS[i][1]+'</option>';
+  $('sRec').innerHTML=h;
+}
+function sRenderList(){
+  var q=($('sSearch').value||'').trim(),h='';
+  for(var i=1;i<=114;i++){
+    var nm=sName(i);
+    if(q&&nm.indexOf(q)<0&&String(i).indexOf(q)<0)continue;
+    var inp=false;for(var j=0;j<sPl.length;j++)if(sPl[j].n===i){inp=true;break}
+    h+='<button type="button" class="sbtn'+(inp?' on':'')+'" data-n="'+i+'">'+nm+'<small>'+AYAHS[i-1]+' آية</small></button>';
+  }
+  $('sList').innerHTML=h||'<p class="note">لا نتيجة</p>';
+}
+function sRenderPl(){
+  var h='';
+  for(var i=0;i<sPl.length;i++){
+    var it=sPl[i];
+    h+='<div class="srow'+(i===sIdx?' on':'')+'"><span class="sn" data-j="'+i+'">'+(i+1)+'. '+sName(it.n)+'</span>'+
+       '<label class="srep">تكرار <input type="number" min="1" max="99" value="'+(it.rep||1)+'" data-rep="'+i+'"></label>'+
+       '<button type="button" class="sx" data-del="'+i+'">✕</button></div>';
+  }
+  $('sPl').innerHTML=h||'<p class="note">القائمة فاضية — اضغطي على سورة فوق عشان تضيفيها.</p>';
+  $('sCount').textContent=sPl.length?(sPl.length+' سورة'):'';
+}
+function sSubUpd(){
+  var it=sPl[sIdx]||{},parts=['القارئ: '+recName()];
+  if((it.rep||1)>1)parts.push('تكرار السورة '+(sRepDone+1)+' من '+(it.rep||1));
+  if(sLoopRep()>1)parts.push('دورة '+(sPass+1)+' من '+sLoopRep());
+  if(sPl.length)parts.push('السورة '+(sIdx+1)+' من '+sPl.length);
+  $('sSub').textContent=parts.join(' · ');
+}
+function sStop(msg){
+  sPlaying=false;sGen++;
+  var a=$('sau');try{a.pause()}catch(e){}
+  $('sNow').textContent=msg||'متوقف';$('sSub').textContent='';
+  sRenderPl();
+}
+function sStart(){
+  var it=sPl[sIdx];
+  if(!it){sStop('القائمة فاضية');return}
+  var a=$('sau');
+  a.src=sUrl(it.n);
+  var p=a.play();if(p&&p.catch)p.catch(function(){});
+  sPlaying=true;
+  $('sNow').textContent=sName(it.n);
+  sSubUpd();sRenderPl();
+}
+function sPlayAll(){
+  if(!sPl.length){$('sNow').textContent='أضيفي سورة واحدة على الأقل';return}
+  try{var h=$('au');if(h&&!h.paused)h.pause()}catch(e){}
+  sIdx=0;sRepDone=0;sPass=0;sStart();
+}
+function sAdv(){
+  var it=sPl[sIdx];if(!it)return;
+  if(sRepDone+1<(it.rep||1)){sRepDone++;sStart();return}
+  sRepDone=0;
+  if(sIdx+1<sPl.length){sIdx++;sStart();return}
+  if(sPass+1<sLoopRep()){sPass++;sIdx=0;sStart();return}
+  sStop('انتهت القائمة ✓');
+}
+function sJump(d){
+  if(!sPl.length)return;
+  if(sIdx<0)sIdx=0;else sIdx=Math.max(0,Math.min(sPl.length-1,sIdx+d));
+  sRepDone=0;sStart();
+}
+function sInitSurahs(){
+  sLoad();sRenderRec();sRenderList();sRenderPl();
+  $('sRec').onchange=function(){sRec=this.value;sSave();if(sPlaying&&sIdx>=0){sRepDone=0;sStart()}else sSubUpd()};
+  $('sSearch').oninput=sRenderList;
+  $('sList').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-n]'):null;if(!b)return;
+    var n=parseInt(b.getAttribute('data-n'),10),exists=false;
+    for(var i=0;i<sPl.length;i++)if(sPl[i].n===n)exists=true;
+    if(!exists){sPl.push({n:n,rep:1});sSave()}
+    sRenderList();sRenderPl();
+  });
+  $('sPl').addEventListener('click',function(e){
+    var t=e.target;
+    if(t.hasAttribute&&t.hasAttribute('data-del')){
+      var i=parseInt(t.getAttribute('data-del'),10);
+      sPl.splice(i,1);
+      if(sIdx>=sPl.length)sIdx=sPl.length-1;
+      sSave();sRenderList();sRenderPl();return;
+    }
+    if(t.hasAttribute&&t.hasAttribute('data-j')){
+      var j=parseInt(t.getAttribute('data-j'),10);
+      sIdx=j;sRepDone=0;sStart();
+    }
+  });
+  $('sPl').addEventListener('change',function(e){
+    var t=e.target;
+    if(t.hasAttribute&&t.hasAttribute('data-rep')){
+      var i=parseInt(t.getAttribute('data-rep'),10),v=parseInt(t.value,10);
+      if(isNaN(v)||v<1)v=1;if(v>99)v=99;
+      sPl[i].rep=v;t.value=v;sSave();
+    }
+  });
+  $('sLoop').onchange=function(){sSave();sSubUpd()};
+  $('sPlayB').onclick=function(){if(sPlaying){sStop('تم الإيقاف')}else{sPlayAll()}};
+  $('sStopB').onclick=function(){sStop('تم الإيقاف')};
+  $('sPrev').onclick=function(){sJump(-1)};
+  $('sNext').onclick=function(){sJump(1)};
+  $('sau').addEventListener('ended',function(){if(sPlaying)sAdv()});
+  $('sau').addEventListener('error',function(){if(sPlaying){$('sNow').textContent='تعذّر تحميل الصوت — تأكدي من الاتصال';$('sSub').textContent=sUrl((sPl[sIdx]||{}).n||1)}});
+  $('sau').addEventListener('play',function(){sPlaying=true});
+  $('sau').addEventListener('pause',function(){if(!$('sau').ended){}});
+  $('sau').addEventListener('timeupdate',function(){if(sPlaying)sSubUpd()});
+  try{var lr=localStorage.getItem('hizbLrep');if(lr&&$('lrep'))$('lrep').value=lr}catch(e){}
+  if($('lrep'))$('lrep').onchange=function(){try{localStorage.setItem('hizbLrep',String(hzLrep()))}catch(e){};sSave()};
+}
+if(document.readyState!=='loading')sInitSurahs();else document.addEventListener('DOMContentLoaded',sInitSurahs);
 </script>
 
 <style>
