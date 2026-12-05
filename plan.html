@@ -95,8 +95,6 @@ tr.sel td.day{text-decoration:underline}
   <div id="dayArea"></div>
   <div class="sec">السجل — <span id="logDay">النهاردة</span></div>
   <div class="log" id="logArea"></div>
-  <div class="sec">خطة الأسبوع</div>
-  <div class="week" id="weekArea"></div>
   <p class="foot">كل الأرقام دي في ملف <b>plan.json</b> — تتعدل كل أسبوع من غير ما نلمس الكود.</p>
 </div>
 <div class="bar" id="abar"><span class="bt" id="abarT">…</span><button id="abarStop">✕ وقفي</button></div>
@@ -360,29 +358,7 @@ function renderLog(){
   }
   document.getElementById('logArea').innerHTML=h;
 }
-function renderWeek(){
-  var h='<table><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th><th>السماع</th></tr></thead><tbody>';
-  WEEK.forEach(function(k){
-    var d=PLAN.days[k];
-    if(!d)return;
-    var cls=(k===VIEW)?' class="sel"':((k===TODAY)?' class="now"':'');
-    h+='<tr'+cls+' data-k="'+k+'"><td class="day">'+d.name+'</td>';
-    if(d.special){
-      h+='<td colspan="4" class="sp">'+((d.special==='همة')?'يوم الهمة 🌿':'أجازة 🌸')+'</td>';
-    }else{
-      h+='<td>'+cellVal(d,'hifz')+'</td><td>'+cellVal(d,'qareeb')+'</td><td>'+cellVal(d,'baaeed')+'</td><td style="font-size:12px">'+cellVal(d,'sama')+'</td>';
-    }
-    h+='</tr>';
-  });
-  h+='</tbody></table>';
-  var host=document.getElementById('weekArea');
-  host.innerHTML=h;
-  var rows=host.querySelectorAll('tbody tr');
-  for(var i=0;i<rows.length;i++){(function(r){
-    r.onclick=function(){setView(r.getAttribute('data-k'))};
-  })(rows[i])}
-}
-function renderAll(){renderHeader();renderCells();renderLog();renderWeek();tick()}
+function renderAll(){renderHeader();renderCells();renderLog();tick()}
 function setView(k){
   if(!k||!PLAN.days[k])return;
   VIEW=k;
