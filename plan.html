@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أورادي — الخطة</title>
+<style>
+:root{--teal:#2db39a;--teal2:#0f7a67;--gold:#c9a227;--pink:#f1cde1;--bg:#fffdf8;--ink:#22303c;--soft:#7a6a4a}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;padding-bottom:96px}
+.hd{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0f7a67,#128a75);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.hd .t{flex:1;font-size:18px;font-weight:800}
+.hd .t small{display:block;font-weight:500;font-size:12px;opacity:.9}
+.hd .d{font-size:12px;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 10px}
+.wrap{padding:12px;max-width:760px;margin:0 auto}
+.start{width:100%;min-height:62px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-size:20px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #1c8a76}
+.start:active{transform:translateY(2px);box-shadow:none}
+.intent{margin:12px 0 0;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:14px;text-align:center}
+.intent b{display:block;font-size:22px;color:var(--teal2);line-height:1.6}
+.intent small{display:block;margin-top:6px;color:var(--soft);font-size:13px}
+.sec{margin:16px 0 8px;font-size:15px;font-weight:800;color:var(--teal2);display:flex;align-items:center;gap:8px}
+.sec:after{content:"";flex:1;height:1px;background:var(--pink)}
+.cell{background:#fff;border:2px solid #f3e6d2;border-radius:16px;padding:12px;margin:0 0 10px}
+.cell.run{border-color:var(--teal)}
+.cell.done{border-color:var(--gold);background:#fffdf4}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cn{font-size:16px;font-weight:800}
+.cv{flex:1;text-align:left;font-size:14px;color:var(--teal2);background:#eefaf6;border-radius:10px;padding:4px 10px;font-weight:700}
+.tm{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tmd{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;color:var(--teal2);min-width:92px;text-align:center;background:#f2fbf8;border-radius:12px;padding:4px 8px}
+.tmbtn{flex:1;min-height:48px;border:2px solid var(--teal);background:#fff;color:var(--teal2);border-radius:12px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+.tmbtn.on{background:var(--teal);color:#fff}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btns button{min-height:52px;border:2px solid #ecdfc4;border-radius:12px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;background:#f6f1e6;color:#5c4a1e}
+.btns button.s1{background:#eaf7f4;border-color:#bfe6dc;color:#0f7a67}
+.btns button.s2{background:#fdf1f7;border-color:var(--pink);color:#a3164f}
+.log{background:#fff;border:2px solid #f3e6d2;border-radius:16px;padding:8px 12px}
+.lrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #efe3cf;font-size:15px}
+.lrow:last-child{border-bottom:0}
+.lrow .ln{flex:1;font-weight:700}
+.st{font-size:13px;font-weight:800;border-radius:20px;padding:4px 12px}
+.st.done{background:#eefaf6;color:#0f7a67;border:1px solid #bfe6dc}
+.st.pend{background:#fdf1f7;color:#a3164f;border:1px solid var(--pink)}
+.st.idle{background:#f6f1e6;color:var(--soft);border:1px solid #ecdfc4}
+.week{overflow-x:auto;background:#fff;border:2px solid #f3e6d2;border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid #f3ece0;text-align:center}
+th{background:#f9f4e9;color:var(--teal2);font-size:13px}
+td.day{font-weight:800;color:var(--teal2);white-space:nowrap}
+tr.now td{background:#eefaf6}
+.sp{color:var(--gold);font-weight:800}
+.msg{margin:10px 0;background:#fff;border:2px dashed var(--gold);border-radius:16px;padding:16px;text-align:center;font-size:16px;line-height:1.8}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:#0f7a67;color:#fff;display:none;align-items:center;gap:10px;padding:10px 14px;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+.bar.on{display:flex}
+.bar .bt{flex:1;font-size:14px;font-weight:700}
+.bar button{background:#fff;color:#0f7a67;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-family:inherit;font-size:15px;min-height:44px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,60,52,.45);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:20px;padding:18px;max-width:420px;width:100%;text-align:center}
+.box h3{margin:0 0 14px;font-size:20px;color:var(--teal2)}
+.box p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.box .bb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box button{min-height:56px;border:0;border-radius:14px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.box .yes{background:var(--teal);color:#fff}
+.box .no{background:#fdf1f7;color:#a3164f;border:2px solid var(--pink)}
+.sheet{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet .sh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:3px solid var(--gold);background:var(--bg);flex-wrap:wrap}
+.sheet .sh .st2{flex:1;font-weight:800;color:var(--teal2);font-size:15px;min-width:120px}
+.sheet .sh button{border:0;border-radius:12px;background:#f6f1e6;color:#5c4a1e;font-family:inherit;font-weight:800;font-size:14px;padding:10px 12px;min-height:44px}
+.sheet .sb{flex:1;overflow:auto;padding:12px 14px;font-family:"Amiri Quran","Traditional Arabic",serif;font-size:24px;line-height:2.3;text-align:justify}
+.sheet .sb .w{display:inline-block;padding:0 1px;cursor:pointer;border-radius:4px}
+.sheet .sb .w.h{background:#e9e2d4;color:transparent;border-bottom:2px solid #c9b98a;min-width:22px}
+.sheet .sb .ay{display:inline-block;font-family:system-ui,sans-serif;font-size:12px;color:#8a6d00;border:1px solid var(--gold);border-radius:50%;padding:0 5px;margin:0 4px;vertical-align:6px}
+.foot{color:var(--soft);font-size:12px;text-align:center;line-height:1.8;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="hd"><div class="t">🌸 أورادي<small id="todayName">…</small></div><div class="d" id="todayDate"></div></div>
+<div class="wrap">
+  <button class="start" id="startBtn">▶ ابداي الورد</button>
+  <div class="intent" id="intent" hidden><b>لا حول ولا قوة إلا بالله</b><small>استعيني بالله وابدئي، ١٥ دقيقة بس وبعدها نسألك.</small></div>
+  <div id="dayArea"></div>
+  <div class="sec">السجل — النهاردة</div>
+  <div class="log" id="logArea"></div>
+  <div class="sec">خطة الأسبوع</div>
+  <div class="week" id="weekArea"></div>
+  <p class="foot">الأرقام دي في ملف <b>plan.json</b> — تتعدل كل أسبوع من غير ما نلمس الكود.</p>
+</div>
+<div class="bar" id="abar"><span class="bt" id="abarT">…</span><button id="abarStop">✕ وقفي</button></div>
+<div class="modal" id="ask"><div class="box">
+  <h3 id="askT">خلصتي الخانة دي؟</h3>
+  <p id="askS">الـ١٥ دقيقة خلصوا.</p>
+  <div class="bb"><button class="yes" id="yesBtn">أيوه</button><button class="no" id="noBtn">لأ لسه</button></div>
+</div></div>
+<div class="sheet" id="hifzSheet">
+  <div class="sh"><span class="st2" id="hfT">حفظ</span>
+    <button id="hfPlay">🎧</button><button id="hfHide">أخفي الكل</button><button id="hfShow">أظهري الكل</button><button id="hfClose">✕</button></div>
+  <div class="sb" id="hfBody"></div>
+</div>
+<script>
+var AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n){var s=''+n,o='',i;for(i=0;i<s.length;i++)o+=AR[+s.charAt(i)];return o}
+function p2(n){return (n<10?'0':'')+n}
+function p3(n){n=''+n;while(n.length<3)n='0'+n;return n}
+var NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,600];
+var CELLS=[['hifz','الحفظ الجديد'],['qareeb','حزب القريب'],['baaeed','حزب البعيد'],['sama','السماع']];
+var DAYKEYS=['sun','mon','tue','wed','thu','fri','sat'];
+var DUR=15*60*1000;
+var KEY='plan.v1';
+var PLAN=null, TODAY=null, S=null;
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function dayKey(){return DAYKEYS[new Date().getDay()]}
+function loadS(){
+  var j=null;
+  try{j=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!j||j.date!==todayStr())j={date:todayStr(),cells:{},log:{}};
+  if(!j.cells)j.cells={};
+  if(!j.log)j.log={};
+  S=j;
+}
+function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cellVal(d,k){
+  if(k==='sama'){
+    if(!d.sama||!d.sama.length)return '—';
+    return d.sama.map(function(r){return (NAMES[r.s-1]||('سورة '+r.s))+' '+ar(r.a)+'–'+ar(r.b)}).join(' · ');
+  }
+  var o=d[k];
+  if(!o)return '—';
+  if(o.unit==='hizb')return 'حزب '+ar(o.value);
+  return 'صفحة '+ar(o.value);
+}
+function pagesOf(d,k){
+  if(k==='sama')return null;
+  var o=d[k];
+  if(!o)return null;
+  if(o.unit==='hizb'){
+    var h=Math.max(1,Math.min(60,o.value));
+    var a=RUBP[4*(h-1)]||1;
+    var b=(4*h<RUBP.length?RUBP[4*h]-1:604);
+    return [a,b];
+  }
+  return [o.value,o.value];
+}
+function loadPlan(){
+  return fetch('plan.json?x='+Date.now()).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .then(function(j){PLAN=j;return j});
+}
+var VC={};
+function api(p){return fetch('https://api.quran.com/api/v4/'+p).then(function(r){if(!r.ok)throw new Error('http');return r.json()})}
+function versesPage(p){
+  if(VC['p'+p])return Promise.resolve(VC['p'+p]);
+  return api('verses/by_page/'+p+'?fields=text_uthmani&per_page=60').then(function(d){VC['p'+p]=d.verses||[];return VC['p'+p]});
+}
+function versesRange(s,a,b){
+  var k='s'+s;
+  var got=VC[k]?Promise.resolve(VC[k]):api('verses/by_chapter/'+s+'?fields=text_uthmani&per_page=300').then(function(d){VC[k]=d.verses||[];return VC[k]});
+  return got.then(function(all){return all.filter(function(v){var n=+v.verse_key.split(':')[1];return n>=a&&n<=b})});
+}
+function versesFor(d,k){
+  if(k==='sama'){
+    var rs=d.sama||[];
+    if(!rs.length)return Promise.reject(new Error('empty'));
+    return Promise.all(rs.map(function(r){return versesRange(r.s,r.a,r.b)})).then(function(arr){
+      var out=[];arr.forEach(function(x){out=out.concat(x)});return out;
+    });
+  }
+  var pg=pagesOf(d,k);
+  if(!pg)return Promise.reject(new Error('nopage'));
+  if(pg[0]===pg[1])return versesPage(pg[0]);
+  var list=[];
+  for(var p=pg[0];p<=pg[1];p++)list.push(versesPage(p));
+  return Promise.all(list).then(function(arr){var out=[];arr.forEach(function(x){out=out.concat(x)});return out});
+}
+var AU=null, Q=[], QI=0, PLAYING=false;
+function audio(){
+  if(!AU){AU=new Audio();AU.preload='auto';AU.onended=function(){QI++;playNext()};AU.onerror=function(){QI++;playNext()}}
+  return AU;
+}
+function aurl(vk){var p=vk.split(':');return 'https://everyayah.com/data/Ali_Jaber_64kbps/'+p3(p[0])+p3(p[1])+'.mp3'}
+function showBar(t){document.getElementById('abarT').textContent=t;document.getElementById('abar').classList.add('on')}
+function hideBar(){document.getElementById('abar').classList.remove('on')}
+function playNext(){
+  if(!PLAYING)return;
+  if(QI>=Q.length){PLAYING=false;hideBar();return}
+  var v=Q[QI];
+  showBar('▶ آية '+ar(+v.verse_key.split(':')[1])+' — '+ar(QI+1)+' من '+ar(Q.length));
+  var a=audio();
+  a.src=aurl(v.verse_key);
+  a.play().catch(function(){});
+}
+function playVerses(list,label){
+  if(!list||!list.length){alert('مفيش آيات للخانة دي');return}
+  Q=list;QI=0;PLAYING=true;showBar('▶ '+label);playNext();
+}
+document.getElementById('abarStop').onclick=function(){PLAYING=false;if(AU)AU.pause();hideBar()};
+var TICK=null;
+function cellState(k){
+  var c=S.cells[k];
+  if(!c)return {state:'idle'};
+  if(c.state==='run'){
+    var left=c.start+c.dur-Date.now();
+    if(left<=0)return {state:'ask',left:0,c:c};
+    return {state:'run',left:left,c:c};
+  }
+  return {state:c.state||'idle',c:c};
+}
+function startCell(k){S.cells[k]={start:Date.now(),dur:DUR,state:'run'};saveS();renderCells();renderLog();tick()}
+function stopCell(k){S.cells[k]={state:'idle'};saveS();renderCells();renderLog();tick()}
+function finishCell(k,ok){S.log[k]=ok?'done':'pending';S.cells[k]={state:'idle'};saveS();renderCells();renderLog();tick()}
+function fmt(ms){
+  if(ms<0)ms=0;
+  var t=Math.round(ms/1000),m=Math.floor(t/60),s=t%60;
+  return ar(m)+':'+ar(p2(s));
+}
+function tick(){
+  var nearest=null;
+  CELLS.forEach(function(c){
+    var k=c[0],el=document.getElementById('tm-'+k);
+    if(!el)return;
+    var st=cellState(k);
+    var d=el.querySelector('.tmd'),btn=el.querySelector('.tmbtn');
+    if(st.state==='run'){
+      d.textContent=fmt(st.left);
+      btn.textContent='⏸ وقفي';
+      btn.classList.add('on');
+      if(nearest===null||st.left<nearest)nearest=st.left;
+      if(st.left<=0)askCell(k);
+    }else{
+      d.textContent=(S.log[k]==='done')?'✓':fmt(DUR);
+      btn.textContent='⏱ ابدئي ١٥ دقيقة';
+      btn.classList.remove('on');
+    }
+  });
+  document.title=(nearest!==null)?('⏱ '+fmt(nearest)+' · أورادي'):'أورادي — الخطة';
+}
+var asking=null;
+function askCell(k){
+  if(asking)return;
+  var st=cellState(k);
+  if(st.state!=='ask')return;
+  asking=k;
+  var nm='';
+  CELLS.forEach(function(c){if(c[0]===k)nm=c[1]});
+  document.getElementById('askS').textContent='الـ١٥ دقيقة خلصوا — '+nm;
+  document.getElementById('ask').classList.add('on');
+  S.cells[k]={state:'ask'};
+  saveS();
+}
+document.getElementById('yesBtn').onclick=function(){
+  var k=asking;asking=null;document.getElementById('ask').classList.remove('on');
+  if(k)finishCell(k,true);
+};
+document.getElementById('noBtn').onclick=function(){
+  var k=asking;asking=null;document.getElementById('ask').classList.remove('on');
+  if(k)finishCell(k,false);
+};
+function renderCells(){
+  var d=PLAN.days[TODAY];
+  var host=document.getElementById('dayArea');
+  if(d.special){
+    host.innerHTML='<div class="msg">'+d.msg+'</div>';
+    var sb=document.getElementById('startBtn');
+    sb.disabled=true;sb.style.opacity=.5;
+    return;
+  }
+  var h='<div class="sec">ورد النهاردة — '+d.name+'</div>';
+  CELLS.forEach(function(c){
+    var k=c[0],st=cellState(k),cls='cell';
+    if(st.state==='run')cls+=' run';
+    if(S.log[k]==='done')cls+=' done';
+    h+='<div class="'+cls+'" id="cell-'+k+'">'+
+       '<div class="ch"><span class="cn">'+c[1]+'</span><span class="cv">'+cellVal(d,k)+'</span></div>'+
+       '<div class="tm" id="tm-'+k+'"><div class="tmd">'+fmt(DUR)+'</div><button class="tmbtn" data-k="'+k+'">⏱ ابدئي ١٥ دقيقة</button></div>'+
+       '<div class="btns"><button class="s1" data-a="sama" data-k="'+k+'">🎧 سماع</button>'+
+       '<button data-a="read" data-k="'+k+'">📖 قراءة</button>'+
+       '<button class="s2" data-a="hifz" data-k="'+k+'">🧠 حفظ</button></div></div>';
+  });
+  host.innerHTML=h;
+  var i,btns;
+  btns=host.querySelectorAll('.tmbtn');
+  for(i=0;i<btns.length;i++){(function(b){
+    b.onclick=function(){
+      var k=b.getAttribute('data-k');
+      if(cellState(k).state==='run')stopCell(k);else startCell(k);
+    };
+  })(btns[i])}
+  btns=host.querySelectorAll('.btns button');
+  for(i=0;i<btns.length;i++){(function(b){
+    b.onclick=function(){act(b.getAttribute('data-a'),b.getAttribute('data-k'))};
+  })(btns[i])}
+}
+function renderLog(){
+  var h='',done=0,tot=0,special=PLAN.days[TODAY].special;
+  if(!special){
+    CELLS.forEach(function(c){
+      var k=c[0],st=S.log[k]||'';
+      tot++;
+      if(st==='done')done++;
+      var cls=(st==='done')?'done':(st==='pending'?'pend':'idle');
+      var txt=(st==='done')?'خلصتِ':(st==='pending'?'لسه':'—');
+      h+='<div class="lrow"><span class="ln">'+c[1]+'</span><span class="st '+cls+'">'+txt+'</span></div>';
+    });
+    h+='<div class="lrow"><span class="ln">المجموع</span><span class="st idle">'+ar(done)+' من '+ar(tot)+'</span></div>';
+  }else{
+    h='<div class="lrow"><span class="ln">مفيش ورد النهاردة</span></div>';
+  }
+  document.getElementById('logArea').innerHTML=h;
+}
+function renderWeek(){
+  var keys=['sat','sun','mon','tue','wed','thu','fri'];
+  var h='<table><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th><th>السماع</th></tr></thead><tbody>';
+  keys.forEach(function(k){
+    var d=PLAN.days[k];
+    if(!d)return;
+    h+='<tr'+((k===TODAY)?' class="now"':'')+'><td class="day">'+d.name+'</td>';
+    if(d.special){
+      h+='<td colspan="4" class="sp">'+((d.special==='همة')?'يوم الهمة 🌿':'أجازة 🌸')+'</td>';
+    }else{
+      h+='<td>'+cellVal(d,'hifz')+'</td><td>'+cellVal(d,'qareeb')+'</td><td>'+cellVal(d,'baaeed')+'</td><td style="font-size:12px">'+cellVal(d,'sama')+'</td>';
+    }
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById('weekArea').innerHTML=h;
+}
+function act(a,k){
+  var d=PLAN.days[TODAY];
+  if(a==='sama'){
+    versesFor(d,k).then(function(v){playVerses(v,'سماع — '+cellVal(d,k))}).catch(function(){alert('تعذّر تحميل الآيات، جرّبي تاني')});
+    return;
+  }
+  if(a==='read'){
+    var pg=pagesOf(d,k),url;
+    if(k==='sama'){
+      var r=(d.sama||[])[0];
+      url='surahs-pdf.html?n='+r.s;
+    }else if(pg&&pg[0]===pg[1]){
+      url='surahs-pdf.html?p='+pg[0];
+    }else if(pg){
+      url='surahs-pdf.html?from='+pg[0]+'&to='+pg[1];
+    }else{url='surahs-pdf.html';}
+    var a=document.createElement('a');
+    a.href=url;a.target='_blank';a.rel='noopener';
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){try{a.parentNode.removeChild(a)}catch(e){}},1000);
+    return;
+  }
+  if(a==='hifz')openHifz(d,k);
+}
+function openHifz(d,k){
+  var nm='';
+  CELLS.forEach(function(c){if(c[0]===k)nm=c[1]});
+  document.getElementById('hfT').textContent='حفظ — '+nm+' · '+cellVal(d,k);
+  document.getElementById('hfBody').innerHTML='<p style="font-family:system-ui;color:#7a6a4a">جاري التحميل…</p>';
+  document.getElementById('hifzSheet').classList.add('on');
+  document.getElementById('hfHide').onclick=function(){
+    var ws=document.querySelectorAll('#hfBody .w');
+    for(var i=0;i<ws.length;i++)ws[i].classList.add('h');
+  };
+  document.getElementById('hfShow').onclick=function(){
+    var ws=document.querySelectorAll('#hfBody .w');
+    for(var i=0;i<ws.length;i++)ws[i].classList.remove('h');
+  };
+  document.getElementById('hfClose').onclick=function(){document.getElementById('hifzSheet').classList.remove('on')};
+  versesFor(d,k).then(function(list){
+    var h='';
+    list.forEach(function(v){
+      var words=(v.text_uthmani||'').split(' ');
+      h+='<span class="ay">'+ar(+v.verse_key.split(':')[1])+'</span> ';
+      words.forEach(function(w){h+='<span class="w">'+w+'</span> '});
+      h+='<br>';
+    });
+    var body=document.getElementById('hfBody');
+    body.innerHTML=h;
+    var ws=body.querySelectorAll('.w');
+    for(var i=0;i<ws.length;i++){(function(w){w.onclick=function(){w.classList.toggle('h')}})(ws[i])}
+    document.getElementById('hfPlay').onclick=function(){playVerses(list,'حفظ — '+nm)};
+  }).catch(function(){
+    document.getElementById('hfBody').innerHTML='<p style="font-family:system-ui;color:#a3164f">تعذّر تحميل النص.</p>';
+  });
+}
+document.getElementById('startBtn').onclick=function(){
+  document.getElementById('intent').hidden=false;
+  var d=PLAN.days[TODAY];
+  if(d.special)return;
+  var pick=null;
+  CELLS.forEach(function(c){
+    if(!pick&&S.log[c[0]]!=='done'&&cellState(c[0]).state!=='run')pick=c[0];
+  });
+  if(pick)startCell(pick);
+  var da=document.getElementById('dayArea');
+  if(da&&da.scrollIntoView)da.scrollIntoView({behavior:'smooth',block:'start'});
+};
+function boot(){
+  loadS();
+  TODAY=dayKey();
+  var q=new URLSearchParams(location.search).get('day');
+  if(q&&DAYKEYS.indexOf(q)>=0)TODAY=q;
+  loadPlan().then(function(){
+    var d=PLAN.days[TODAY];
+    document.getElementById('todayName').textContent=d?d.name:'';
+    var now=new Date();
+    document.getElementById('todayDate').textContent=ar(now.getDate())+'/'+ar(now.getMonth()+1);
+    renderCells();renderLog();renderWeek();tick();
+    TICK=setInterval(tick,1000);
+  }).catch(function(){
+    document.getElementById('dayArea').innerHTML='<div class="msg">تعذّر تحميل خطة الأسبوع (plan.json).</div>';
+  });
+}
+boot();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+</script>
+</body>
+</html>
