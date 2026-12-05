@@ -1,19 +1,19 @@
 {
   "updated": "2026-12-05",
-  "note": "خطة أورادي الأسبوعية — عدّلي الأرقام هنا بس، من غير ما تلمسي الكود. unit: page = صفحة من مصحف المدينة، hizb = حزب. sama = آيات السماع اليومية.",
+  "note": "خطة أورادي الأسبوعية — عدّلي الأرقام هنا بس، من غير ما تلمسي الكود. unit: hizb = حزب (والكود بيحوّله لصفحة بداية الحزب من خريطة المصحف)، page = صفحة مباشرة. sama = آيات السماع اليومية.",
   "days": {
     "sat": {
       "name": "السبت",
       "hifz": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 21
       },
       "qareeb": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 20
       },
       "baaeed": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 14
       },
       "sama": [
@@ -27,15 +27,15 @@
     "sun": {
       "name": "الأحد",
       "hifz": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 22
       },
       "qareeb": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 21
       },
       "baaeed": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 15
       },
       "sama": [
@@ -54,15 +54,15 @@
     "mon": {
       "name": "الاثنين",
       "hifz": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 23
       },
       "qareeb": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 22
       },
       "baaeed": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 16
       },
       "sama": [
@@ -81,15 +81,15 @@
     "tue": {
       "name": "الثلاثاء",
       "hifz": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 24
       },
       "qareeb": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 23
       },
       "baaeed": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 17
       },
       "sama": [
@@ -108,15 +108,15 @@
     "wed": {
       "name": "الأربعاء",
       "hifz": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 25
       },
       "qareeb": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 24
       },
       "baaeed": {
-        "unit": "page",
+        "unit": "hizb",
         "value": 18
       },
       "sama": [
