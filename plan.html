@@ -35,6 +35,9 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .ic button.r{background:#eaf7f4;color:#0f7a67;border-color:#bfe6dc}
 .ic button.t{background:#fdf1f7;color:#a3164f;border-color:var(--pink)}
 .ic button.t.on{background:#a3164f;color:#fff;border-color:#a3164f}
+.opts{display:flex;gap:8px}
+.opts label{flex:1;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--soft);background:#f9f4e9;border:1px solid #ecdfc4;border-radius:10px;padding:4px 6px}
+.opts select{flex:1;min-height:38px;border:0;background:#fff;border-radius:8px;font-family:inherit;font-weight:800;font-size:14px;color:var(--teal2);padding:2px 4px}
 .wtm{display:none;text-align:center;font-variant-numeric:tabular-nums;font-size:21px;font-weight:800;color:var(--teal2);background:#f2fbf8;border-radius:10px;padding:4px}
 .wtm.on{display:block}
 .log{background:#fff;border:2px solid #f3e6d2;border-radius:16px;padding:8px 12px}
@@ -110,6 +113,15 @@ function loadS(){
   S=j;
 }
 function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var REPS=[1,2,3,4,5,6,7,8,10,15,20];
+var SPEEDS=[0.75,1,1.25,1.5,1.75,2];
+function repOpts(cur){var h='',i;for(i=0;i<REPS.length;i++){h+='<option value="'+REPS[i]+'"'+(cur===REPS[i]?' selected':'')+'>'+ar(REPS[i])+' مرة</option>'}return h}
+function spOpts(cur){var h='',i;for(i=0;i<SPEEDS.length;i++){var v=SPEEDS[i];h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+ar(String(v).replace('.','٫'))+'×</option>'}return h}
+function cellOpts(k){
+  if(!S.opts)S.opts={};
+  if(!S.opts[k])S.opts[k]={rep:1,sp:1};
+  return S.opts[k];
+}
 function cellVal(d,k){
   if(k==='sama'){
     if(!d.sama||!d.sama.length)return '—';
@@ -162,7 +174,7 @@ function versesFor(d,k){
   for(var p=pg[0];p<=pg[1];p++)list.push(versesPage(p));
   return Promise.all(list).then(function(arr){var out=[];arr.forEach(function(x){out=out.concat(x)});return out});
 }
-var AU=null, Q=[], QI=0, PLAYING=false;
+var AU=null, Q=[], QI=0, PLAYING=false, PASS=1, REPSN=1, SPD=1;
 function audio(){
   if(!AU){AU=new Audio();AU.preload='auto';AU.onended=function(){QI++;playNext()};AU.onerror=function(){QI++;playNext()}}
   return AU;
@@ -172,16 +184,27 @@ function showBar(t){document.getElementById('abarT').textContent=t;document.getE
 function hideBar(){document.getElementById('abar').classList.remove('on')}
 function playNext(){
   if(!PLAYING)return;
-  if(QI>=Q.length){PLAYING=false;hideBar();return}
+  if(QI>=Q.length){
+    if(PASS<REPSN){PASS++;QI=0}
+    else{PLAYING=false;hideBar();return}
+  }
   var v=Q[QI];
-  showBar('▶ آية '+ar(+v.verse_key.split(':')[1])+' — '+ar(QI+1)+' من '+ar(Q.length));
+  var tag='▶ آية '+ar(+v.verse_key.split(':')[1])+' — '+ar(QI+1)+' من '+ar(Q.length);
+  if(REPSN>1)tag+=' · مرة '+ar(PASS)+' من '+ar(REPSN);
+  showBar(tag);
   var a=audio();
+  a.playbackRate=SPD;
   a.src=aurl(v.verse_key);
   a.play().catch(function(){});
 }
-function playVerses(list,label){
+function playVerses(list,label,rep,sp){
   if(!list||!list.length){alert('مفيش آيات للخانة دي');return}
-  Q=list;QI=0;PLAYING=true;showBar('▶ '+label);playNext();
+  Q=list;QI=0;PLAYING=true;
+  REPSN=Math.max(1,rep||1);
+  SPD=sp||1;
+  PASS=1;
+  showBar('▶ '+label);
+  playNext();
 }
 document.getElementById('abarStop').onclick=function(){PLAYING=false;if(AU)AU.pause();hideBar()};
 function cellState(k){
@@ -255,7 +278,7 @@ function renderCells(){
   }
   var h='<div class="strip">';
   CELLS.forEach(function(c,idx){
-    var k=c[0],st=cellState(k),cls='wcard';
+    var k=c[0],st=cellState(k),cls='wcard',o=cellOpts(k);
     if(st.state==='run')cls+=' run';
     if(S.log[k]==='done')cls+=' done';
     h+='<div class="'+cls+'" id="wc-'+k+'">'+
@@ -266,11 +289,19 @@ function renderCells(){
          '<button class="r" data-a="read" data-k="'+k+'" title="قراءة">📖</button>'+
          '<button class="t" id="tb-'+k+'" data-a="timer" data-k="'+k+'" title="تايمر ١٥ دقيقة">⏱</button>'+
        '</div>'+
+       '<div class="opts"><label>تكرار <select id="rp-'+k+'">'+repOpts(o.rep)+'</select></label>'+
+       '<label>سرعة <select id="sp-'+k+'">'+spOpts(o.sp)+'</select></label></div>'+
        '<div class="wtm" id="wtm-'+k+'">'+fmt(DUR)+'</div>'+
        '</div>';
   });
   h+='</div>';
   host.innerHTML=h;
+  CELLS.forEach(function(c){
+    var k=c[0],o=cellOpts(k);
+    var rp=document.getElementById('rp-'+k),sp=document.getElementById('sp-'+k);
+    if(rp)rp.onchange=function(){o.rep=+rp.value;saveS()};
+    if(sp)sp.onchange=function(){o.sp=+sp.value;saveS();if(AU)AU.playbackRate=o.sp};
+  });
   var i,btns=host.querySelectorAll('.ic button');
   for(i=0;i<btns.length;i++){(function(b){
     b.onclick=function(){act(b.getAttribute('data-a'),b.getAttribute('data-k'))};
@@ -317,7 +348,8 @@ function act(a,k){
     return;
   }
   if(a==='play'){
-    versesFor(d,k).then(function(v){playVerses(v,cellVal(d,k))}).catch(function(){alert('تعذّر تحميل الآيات، جرّبي تاني')});
+    var o=cellOpts(k);
+    versesFor(d,k).then(function(v){playVerses(v,cellVal(d,k),o.rep,o.sp)}).catch(function(){alert('تعذّر تحميل الآيات، جرّبي تاني')});
     return;
   }
   if(a==='read'){
