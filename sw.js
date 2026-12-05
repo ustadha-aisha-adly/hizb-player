@@ -1,4 +1,4 @@
-var C='hizb-player-v20',F=['./','./index.html','./manifest.webmanifest','./wird.html','./time.html'];
+var C='hizb-player-v21',F=['./','./index.html','./manifest.webmanifest','./wird.html','./time.html'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('hizb-player-')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){
