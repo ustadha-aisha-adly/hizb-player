@@ -1079,7 +1079,7 @@ function sStart(){
   a.src=sUrl(it.n);
   var p=a.play();if(p&&p.catch)p.catch(function(){});
   sPlaying=true;
-  $('sNow').textContent=sName(it.n);
+  $('sNow').textContent='⏳ بتحمّل: '+sName(it.n)+'…';
   sSubUpd();sRenderPl();
 }
 function sPlayAll(){
@@ -1139,6 +1139,9 @@ function sInitSurahs(){
   $('sau').addEventListener('ended',function(){if(sPlaying)sAdv()});
   $('sau').addEventListener('error',function(){if(sPlaying){$('sNow').textContent='تعذّر تحميل الصوت — تأكدي من الاتصال';$('sSub').textContent=sUrl((sPl[sIdx]||{}).n||1)}});
   $('sau').addEventListener('play',function(){sPlaying=true});
+  $('sau').addEventListener('playing',function(){if(sPlaying)$('sNow').textContent=sName((sPl[sIdx]||{}).n||1)});
+  $('sau').addEventListener('waiting',function(){if(sPlaying)$('sNow').textContent='⏳ بتحمّل…'});
+  $('sau').addEventListener('stalled',function(){if(sPlaying)$('sNow').textContent='⏳ الشبكة بطيئة… بتحمّل'});
   $('sau').addEventListener('pause',function(){if(!$('sau').ended){}});
   $('sau').addEventListener('timeupdate',function(){if(sPlaying)sSubUpd()});
   try{var lr=localStorage.getItem('hizbLrep');if(lr&&$('lrep'))$('lrep').value=lr}catch(e){}
