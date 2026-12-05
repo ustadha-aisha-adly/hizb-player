@@ -27,6 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .cn{font-size:16px;font-weight:800}
 .cv{flex:1;text-align:left;font-size:14px;color:var(--teal2);background:#eefaf6;border-radius:10px;padding:4px 10px;font-weight:700}
+.allbtn{border:2px solid var(--gold);background:#fffdf4;color:#8a6d00;border-radius:10px;font-family:inherit;font-weight:800;font-size:12px;padding:6px 8px;min-height:34px;cursor:pointer;white-space:nowrap}
 .tm{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .tmd{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;color:var(--teal2);min-width:92px;text-align:center;background:#f2fbf8;border-radius:12px;padding:4px 8px}
 .tmbtn{flex:1;min-height:48px;border:2px solid var(--teal);background:#fff;color:var(--teal2);border-radius:12px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
@@ -272,7 +273,8 @@ function renderCells(){
     if(st.state==='run')cls+=' run';
     if(S.log[k]==='done')cls+=' done';
     h+='<div class="'+cls+'" id="cell-'+k+'">'+
-       '<div class="ch"><span class="cn">'+c[1]+'</span><span class="cv">'+cellVal(d,k)+'</span></div>'+
+       '<div class="ch"><span class="cn">'+c[1]+'</span><span class="cv">'+cellVal(d,k)+'</span>'+
+       ((k==='sama')?'<button class="allbtn" type="button">🎧 اسمعيهم كلهم</button>':'')+'</div>'+
        '<div class="tm" id="tm-'+k+'"><div class="tmd">'+fmt(DUR)+'</div><button class="tmbtn" data-k="'+k+'">⏱ ابدئي ١٥ دقيقة</button></div>'+
        '<div class="btns"><button class="s1" data-a="sama" data-k="'+k+'">🎧 سماع</button>'+
        '<button data-a="read" data-k="'+k+'">📖 قراءة</button>'+
@@ -291,6 +293,14 @@ function renderCells(){
   for(i=0;i<btns.length;i++){(function(b){
     b.onclick=function(){act(b.getAttribute('data-a'),b.getAttribute('data-k'))};
   })(btns[i])}
+  var ab=host.querySelector('.allbtn');
+  if(ab)ab.onclick=function(){
+    var rs=PLAN.samaAll||[];
+    Promise.all(rs.map(function(r){return versesRange(r.s,r.a,r.b)})).then(function(arr){
+      var out=[];arr.forEach(function(x){out=out.concat(x)});
+      playVerses(out,'السماع كله — من ق ١ إلى النجم ٦٢');
+    }).catch(function(){alert('تعذّر تحميل الآيات، جرّبي تاني')});
+  };
 }
 function renderLog(){
   var h='',done=0,tot=0,special=PLAN.days[TODAY].special;
@@ -336,7 +346,7 @@ function act(a,k){
     var pg=pagesOf(d,k),url;
     if(k==='sama'){
       var r=(d.sama||[])[0];
-      url='surahs-pdf.html?n='+r.s;
+      url='surahs-pdf.html?v='+r.s+':'+r.a;
     }else if(pg&&pg[0]===pg[1]){
       url='surahs-pdf.html?p='+pg[0];
     }else if(pg){
