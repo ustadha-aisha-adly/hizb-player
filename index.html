@@ -299,7 +299,7 @@ body.wide #side{width:min(96vw,440px)}
 <div id="sSub"></div>
 <audio id="sau" controls preload="none" playsinline></audio>
 <div class="row"><button id="sPrev" type="button" class="sec" data-en="⏮ Previous">⏮ السابقة</button><button id="sNext" type="button" class="sec" data-en="⏭ Next">⏭ التالية</button></div>
-<div class="row"><button id="sPdf" type="button" class="sec" data-en="📄 PDF of the surah text">📄 PDF نص السورة</button></div>
+<div class="row"><a id="sPdf" href="surahs-pdf.html?n=51" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;border:2px solid var(--pink);border-radius:14px;min-height:48px;line-height:48px;font-weight:700;color:var(--teal2);background:#fff" data-en="📄 PDF of the surah text">📄 PDF نص السورة</a></div>
 </div>
 <div class="card2">
 <h3 style="margin:2px 0 8px" data-en="Playlist">قائمة التشغيل <span class="note" id="sCount"></span></h3>
@@ -1153,11 +1153,10 @@ function sInitSurahs(){
   $('sPlayB').onclick=function(){if(sPlaying){sStop('تم الإيقاف')}else{sPlayAll()}};
   $('sStopB').onclick=function(){sStop('تم الإيقاف')};
   $('sPrev').onclick=function(){sJump(-1)};
-  $('sPdf').onclick=function(){
+  if($('sPdf'))$('sPdf').onclick=function(){
     var n=(sIdx>=0&&sPl[sIdx])?sPl[sIdx].n:(sPl.length?sPl[sPl.length-1].n:0);
-    if(!n){$('sNow').textContent='اختاري سورة الأول';return}
-    var w=window.open('surahs-pdf.html?n='+n,'_blank');
-    if(!w)location.href='surahs-pdf.html?n='+n;
+    if(!n){$('sNow').textContent='اختاري سورة الأول';return false}
+    this.href='surahs-pdf.html?n='+n;
   };
   $('sNext').onclick=function(){sJump(1)};
   $('sau').addEventListener('ended',function(){if(sPlaying)sAdv()});
