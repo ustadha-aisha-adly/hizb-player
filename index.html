@@ -299,6 +299,7 @@ body.wide #side{width:min(96vw,440px)}
 <div id="sSub"></div>
 <audio id="sau" controls preload="none" playsinline></audio>
 <div class="row"><button id="sPrev" type="button" class="sec" data-en="⏮ Previous">⏮ السابقة</button><button id="sNext" type="button" class="sec" data-en="⏭ Next">⏭ التالية</button></div>
+<div class="row"><button id="sPdf" type="button" class="sec" data-en="📄 PDF of the surah text">📄 PDF نص السورة</button></div>
 </div>
 <div class="card2">
 <h3 style="margin:2px 0 8px" data-en="Playlist">قائمة التشغيل <span class="note" id="sCount"></span></h3>
@@ -643,6 +644,8 @@ function init(){
   var navs=document.querySelectorAll('.nav');
   for(var mi=0;mi<navs.length;mi++){var vv=navs[mi].getAttribute('data-v'),sec=$('v-'+vv);if(vv!=='home'&&sec)navs[mi].parentNode.insertBefore(sec,navs[mi].nextSibling)}
   for(var ni=0;ni<navs.length;ni++)navs[ni].onclick=function(){showView(this.getAttribute('data-v'))};
+  var snav=document.querySelector('.nav[data-v="surah"]');
+  if(snav)snav.onclick=function(){location.href='surahs.html'};
   $('jumpGo').onclick=function(){var h=clampH($('jump').value),el=$('h'+h);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('open');setTimeout(function(){el.classList.remove('open')},0)}};
   try{var jj=JSON.parse(localStorage.getItem('hizbSel')||'null');if(jj&&jj.set&&sets[jj.set]){cur=jj.set;files=sets[cur];$('setSel').value=cur}}catch(e){}
   $('setSel').onchange=function(){cur=this.value;files=sets[cur];stopAll(L('تم تغيير النسخة','Version changed'));refresh();save()};
@@ -1150,6 +1153,11 @@ function sInitSurahs(){
   $('sPlayB').onclick=function(){if(sPlaying){sStop('تم الإيقاف')}else{sPlayAll()}};
   $('sStopB').onclick=function(){sStop('تم الإيقاف')};
   $('sPrev').onclick=function(){sJump(-1)};
+  $('sPdf').onclick=function(){
+    var n=(sIdx>=0&&sPl[sIdx])?sPl[sIdx].n:(sPl.length?sPl[sPl.length-1].n:0);
+    if(!n){$('sNow').textContent='اختاري سورة الأول';return}
+    window.open('surahs-pdf.html?n='+n,'_blank');
+  };
   $('sNext').onclick=function(){sJump(1)};
   $('sau').addEventListener('ended',function(){if(sPlaying)sAdv()});
   $('sau').addEventListener('error',function(){if(sPlaying){$('sNow').textContent='تعذّر تحميل الصوت — تأكدي من الاتصال';$('sSub').textContent=sUrl((sPl[sIdx]||{}).n||1)}});
