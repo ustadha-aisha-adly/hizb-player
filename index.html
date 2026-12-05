@@ -53,6 +53,13 @@ input[type=number]{width:70px;text-align:center}
 .steps{background:var(--pinkbg);border-radius:16px;padding:10px 14px;margin:0 0 10px;color:var(--pur);font-weight:600;font-size:16px}
 #summary{background:#fff;border:2px dashed var(--pink);border-radius:14px;padding:8px 12px;margin:10px 0;font-size:15px;color:var(--pur);font-weight:700}
 #grid{display:grid;grid-template-columns:1fr;gap:8px}
+.stg{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0 2px}
+.stg .chip{display:inline-flex;flex-direction:column;background:#fdf2f8;border:1.5px solid #f1cde1;border-radius:11px;padding:2px 8px;line-height:1.3;cursor:pointer;font:inherit}
+.stg .chip b{font-size:12px;font-weight:700;color:#6f6578}
+.stg .chip i{font-style:normal;font-size:14px;font-weight:700;color:#2a2233}
+.stg .chip.is-set{background:#e6f7f3;border-color:#2db39a}
+.stg .chip.is-set b{color:#0f7a67}
+.qs .backq{width:100%;margin:6px 0 2px}
 @media(min-width:700px){#grid{grid-template-columns:1fr 1fr}}
 .jz{grid-column:1/-1;background:var(--teal);color:#fff;border-radius:12px;padding:4px 12px;font-weight:700;font-size:15px;margin-top:6px}
 .h{background:#fff;border:2px solid var(--pink);border-radius:18px;padding:8px 10px}
@@ -329,13 +336,16 @@ function ingest(list){
 function have(h){var c=0;for(var q=1;q<=4;q++)if(files[key(h,q)])c++;return c}
 function totalFiles(){return Object.keys(files).length}
 
+var STAGES=[['tathbeet','تثبيت','Tathbeet'],['qareeb','مراجعة قريب','Review near'],['baaeed','مراجعة بعيد','Review far'],['hifz','الحفظ الجديد','New hifz'],['tahdeer','التحضير','Preparation']];
+var stages={};
+function toggleStage(h,id){if(!stages[h])stages[h]={};if(stages[h][id]){delete stages[h][id]}else{stages[h][id]=true}if(stages[h]&&!Object.keys(stages[h]).length)delete stages[h];refresh();save()}
 function build(){
   var g=$('grid');g.innerHTML='';
   for(var h=1;h<=60;h++){
     (function(h){
       if(h%2===1){var j=document.createElement('div');j.className='jz';j.textContent=L('الجزء ','Juz ')+Math.ceil(h/2);j.className='jz';j.id='jz'+h;g.appendChild(j)}
       var d=document.createElement('div');d.className='h';d.id='h'+h;
-      d.innerHTML='<div class="hd"><span class="ord"></span><input type="checkbox" tabindex="-1" aria-label="hizb '+h+'"><div class="t"><span class="hn"></span><small></small></div><label class="rep"><span class="rl"></span> <input type="number" min="1" max="99" value="1"></label></div><div class="cq"></div><button class="ex" type="button"></button><div class="qs"></div><div class="cfrow"><button class="cfb" type="button"></button></div>';
+      d.innerHTML='<div class="hd"><span class="ord"></span><input type="checkbox" tabindex="-1" aria-label="hizb '+h+'"><div class="t"><span class="hn"></span><small></small></div><label class="rep"><span class="rl"></span> <input type="number" min="1" max="99" value="1"></label></div><div class="cq"></div><button class="ex" type="button"></button><div class="stg"></div><div class="qs"></div><div class="cfrow"><button class="cfb" type="button"></button></div>';
       var qs=d.querySelector('.qs'),cq=d.querySelector('.cq');
       for(var q=1;q<=4;q++){(function(q){
         var c=document.createElement('button');c.type='button';c.className='qc';c.id='c'+h+'_'+q;c.textContent='';
@@ -347,6 +357,16 @@ function build(){
         r.querySelector('input[type=number]').onchange=function(){setQrep(h,q,this.value)};
         qs.appendChild(r);
       })(q)}
+      var stgEl=d.querySelector('.stg');
+      STAGES.forEach(function(stg){
+        var chip=document.createElement('button');chip.type='button';chip.className='chip';chip.setAttribute('data-st',stg[0]);
+        chip.innerHTML='<b></b><i></i>';
+        chip.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();toggleStage(h,stg[0])};
+        stgEl.appendChild(chip);
+      });
+      var backB=document.createElement('button');backB.type='button';backB.className='sec backq';
+      backB.onclick=function(){d.classList.remove('open')};
+      qs.appendChild(backB);
       d.querySelector('.ex').onclick=function(){d.classList.toggle('open')};
       d.querySelector('.cfb').onclick=function(){if(selected.indexOf(h)<0)return;conf[h]=!conf[h];if(!conf[h])listOK=false;refresh();save()};
       d.querySelector('.hd').onclick=function(e){if(e.target.closest('.rep'))return;toggle(h,selected.indexOf(h)<0)};
@@ -399,6 +419,9 @@ function refresh(){
     }
     var cnt=0;for(var q2=1;q2<=4;q2++)if(sel&&qOn(h,q2))cnt++;
     for(var q3=1;q3<=4;q3++){var cc=$('c'+h+'_'+q3);cc.classList.toggle('on',sel&&qOn(h,q3));cc.classList.toggle('miss',totalFiles()>0&&!files[key(h,q3)])}
+    var stEl=d.querySelector('.stg');
+    if(stEl){for(var si=0;si<STAGES.length;si++){var st2=STAGES[si],ch=stEl.querySelector('[data-st="'+st2[0]+'"]');if(!ch)continue;var onSt=!!(stages[h]&&stages[h][st2[0]]);ch.querySelector('b').textContent=L(st2[1],st2[2]);ch.querySelector('i').textContent=onSt?'✓':'—';ch.classList.toggle('is-set',onSt)}}
+    var bk=d.querySelector('.backq');if(bk)bk.textContent=L('↩ رجوع','↩ Back');
     var sm=d.querySelector('small');
     sm.textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' - '+SIZES[h-1]+L(' ميجا',' MB')+(totalFiles()>0&&c<4?L(' - ناقص ('+c+' من 4)',' - missing ('+c+' of 4)'):'');
     d.classList.toggle('done',sel&&!!conf[h]);
@@ -496,8 +519,8 @@ function confirmList(){
   if(!selected.length){$('summary').textContent=L('اختاري حزبًا واحدًا على الأقل أولًا.','Select at least one hizb first.');return}
   selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();showView('home');
 }
-function save(){try{localStorage.setItem('hizbSel',JSON.stringify({cf:conf,lo:listOK,set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
-function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=(j.s||[]).filter(function(x){return typeof x==='number'});qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp}}catch(e){}}
+function save(){try{localStorage.setItem('hizbSel',JSON.stringify({cf:conf,lo:listOK,set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked,st:stages}))}catch(e){}}
+function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=(j.s||[]).filter(function(x){return typeof x==='number'});qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp;stages=j.st||{}}}catch(e){}}
 
 // queue: one entry per quarter file
 function buildQueue(sel,repMap,fileMap,qs,qr){
