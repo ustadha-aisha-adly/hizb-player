@@ -1156,7 +1156,8 @@ function sInitSurahs(){
   $('sPdf').onclick=function(){
     var n=(sIdx>=0&&sPl[sIdx])?sPl[sIdx].n:(sPl.length?sPl[sPl.length-1].n:0);
     if(!n){$('sNow').textContent='اختاري سورة الأول';return}
-    window.open('surahs-pdf.html?n='+n,'_blank');
+    var w=window.open('surahs-pdf.html?n='+n,'_blank');
+    if(!w)location.href='surahs-pdf.html?n='+n;
   };
   $('sNext').onclick=function(){sJump(1)};
   $('sau').addEventListener('ended',function(){if(sPlaying)sAdv()});
