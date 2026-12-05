@@ -248,16 +248,17 @@ body.wide #side{width:min(96vw,440px)}
 </section>
 
 <style>
-#planTabs{display:flex;gap:8px;margin:4px 0 10px}
+#v-wird{max-width:100%;overflow-x:hidden}
+#planTabs{display:flex;gap:8px;margin:2px 0 8px}
 #planTabs .ptab{flex:1;min-height:52px;border:2px solid #f1cde1;background:#fff;color:#0f7a67;border-radius:14px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
 #planTabs .ptab.on{background:#2db39a;border-color:#2db39a;color:#fff}
 .frwrap{position:relative}
 .frwrap>iframe{display:block;width:100%;height:82vh;min-height:560px;border:0;border-radius:16px;background:#fff}
-.frwrap>iframe.fr-off{position:absolute;inset-inline-start:-10000px;top:0;visibility:hidden}
+.frwrap>iframe.fr-off{position:absolute;inset:0;visibility:hidden;pointer-events:none}
 </style>
 <section id="v-wird" class="view" hidden>
-<h2 data-en="Daily wird">الورد اليومي</h2>
-<p class="note" data-en="The weekly plan with the 15-minute timers, and the old wird player.">خطة الأسبوع بالتايمرات والسماع والقراءة، والمشغل القديم في تاب جنبها.</p>
+<h2 style="margin:6px 0 2px">الورد اليومي</h2>
+<p class="note" style="margin:0 0 6px">خطة الأسبوع · تايمر ١٥ دقيقة لكل ورد</p>
 <div id="planTabs">
   <button class="ptab on" data-t="plan" type="button">📅 خطة الأسبوع</button>
   <button class="ptab" data-t="wird" type="button">📖 المشغل</button>
