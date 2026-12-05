@@ -336,7 +336,7 @@ function ingest(list){
 function have(h){var c=0;for(var q=1;q<=4;q++)if(files[key(h,q)])c++;return c}
 function totalFiles(){return Object.keys(files).length}
 
-var STAGES=[['tathbeet','تثبيت','Tathbeet'],['qareeb','مراجعة قريب','Review near'],['baaeed','مراجعة بعيد','Review far'],['hifz','الحفظ الجديد','New hifz'],['tahdeer','التحضير','Preparation']];
+var STAGES=[['tathbeet','تثبيت','Tathbeet'],['sama','السماع','Listening'],['qareeb','مراجعة قريب','Review near'],['baaeed','مراجعة بعيد','Review far'],['hifz','الحفظ الجديد','New hifz'],['tahdeer','التحضير','Preparation']];
 var stages={};
 function toggleStage(h,id){if(!stages[h])stages[h]={};if(stages[h][id]){delete stages[h][id]}else{stages[h][id]=true}if(stages[h]&&!Object.keys(stages[h]).length)delete stages[h];refresh();save()}
 function build(){
