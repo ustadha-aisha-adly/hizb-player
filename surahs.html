@@ -27,7 +27,8 @@ audio{width:100%;margin-top:6px}
 #grid button.on{background:#e6f7f3;border-color:var(--teal);color:var(--teal2)}
 .cell{display:flex;gap:4px;align-items:stretch}
 .cell>button:first-child{flex:1;min-width:0}
-.pdfb{flex:0 0 46px;background:#fff;color:var(--teal2);border:2px solid var(--teal);font-size:19px;padding:0}
+.pdfb{flex:0 0 46px;background:#fff;color:var(--teal2);border:2px solid var(--teal);font-size:19px;padding:0;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;min-height:48px}
+a.pdflink{display:block;text-align:center;text-decoration:none;background:#fff;color:var(--teal2);border:2px solid var(--teal);border-radius:12px;min-height:48px;line-height:48px;font-weight:700;margin:8px 0}
 .prow{display:flex;gap:8px;margin:8px 0}
 .prow button{flex:1}
 .plist div{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--pink)}
@@ -56,7 +57,7 @@ audio{width:100%;margin-top:6px}
     <button class="sec" id="next">⏭ التالية</button>
   </div>
   <div class="prow">
-    <button id="pdfNow" style="background:#fff;color:#0f7a67;border:2px solid #2db39a">📄 PDF نص السورة</button>
+    <a id="pdfNow" class="pdflink" href="surahs-pdf.html?n=51" target="_blank" rel="noopener">📄 PDF نص السورة</a>
   </div>
 </div>
 
@@ -87,10 +88,13 @@ function loopN(){var v=parseInt($('loop').value,10);if(isNaN(v)||v<1)v=1;return 
 function say(t){$('msg').textContent=t}
 function openPdf(n){
   if(!n||n<1||n>114){say('اختاري سورة الأول');return}
-  var w=window.open('surahs-pdf.html?n='+n,'_blank');
-  if(!w){location.href='surahs-pdf.html?n='+n}
+  location.href='surahs-pdf.html?n='+n;
 }
-function pdfNow(){var n=(idx>=0&&pl[idx])?pl[idx]:(pl.length?pl[pl.length-1]:0);openPdf(n)}
+function syncPdfLink(){
+  var a=$('pdfNow');if(!a)return;
+  var n=(idx>=0&&pl[idx])?pl[idx]:(pl.length?pl[pl.length-1]:0);
+  if(n)a.href='surahs-pdf.html?n='+n;
+}
 function sub(){
   var it=pl[idx]||{};var a=['القارئ: '+recName()];
   if((it.rep||1)>1)a.push('تكرار السورة '+(repDone+1)+' من '+(it.rep||1));
@@ -105,15 +109,11 @@ function drawGrid(){
     nm=nameOf(i);
     if(q && nm.indexOf(q)<0 && String(i)!==q) continue;
     h+='<div class="cell"><button type="button" data-n="'+i+'"'+(pl.indexOf(i)>-1?' class="on"':'')+'>'+nm+'<small>'+AY[i-1]+' آية</small></button>'+
-       '<button type="button" class="pdfb" data-pdf="'+i+'">📄</button></div>';
+       '<a class="pdfb" href="surahs-pdf.html?n='+i+'" target="_blank" rel="noopener">📄</a></div>';
   }
   $('grid').innerHTML=h||'<p>لا نتيجة</p>';
   var bs=$('grid').getElementsByTagName('button');
   for(i=0;i<bs.length;i++){
-    if(bs[i].getAttribute('data-pdf')){
-      bs[i].onclick=function(){openPdf(parseInt(this.getAttribute('data-pdf'),10))};
-      continue;
-    }
     bs[i].onclick=function(){
       var n=parseInt(this.getAttribute('data-n'),10);
       if(pl.indexOf(n)<0){pl.push(n);reps.push(1);drawPl();drawGrid()}
@@ -147,7 +147,7 @@ function start(){
   $('now').textContent='⏳ بتحمّل: '+nameOf(pl[idx])+'…';
   var p=a.play();
   if(p&&p.catch)p.catch(function(e){say('المتصفح رفض التشغيل: '+e.name+' — دوسي تشغيل في المشغّل')});
-  playing=true;sub();
+  playing=true;sub();syncPdfLink();
 }
 function stop(t){playing=false;try{$('au').pause()}catch(e){}$('now').textContent=t||'متوقف';$('sub').textContent=''}
 function adv(){
@@ -173,7 +173,7 @@ $('prev').onclick=function(){if(!pl.length)return;idx=Math.max(0,idx-1);repDone=
 $('next').onclick=function(){if(!pl.length)return;idx=Math.min(pl.length-1,idx+1);repDone=0;start()};
 $('playAll').onclick=function(){playAll()};
 $('stopAll').onclick=function(){stop('تم الإيقاف')};
-$('pdfNow').onclick=function(){pdfNow()};
+
 $('loop').onchange=function(){sub()};
 drawGrid();drawPl();
 </script>
