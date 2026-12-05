@@ -163,8 +163,6 @@ body.wide #side{width:min(96vw,440px)}
 #pgBody .cred{font-size:12.5px;color:var(--mute);line-height:1.5;margin-top:18px}
 .li button.pgb,#sideList .si button.pgb{background:#e6f7f3;color:var(--teal2);border:2px solid var(--teal);font-size:18px;padding:2px 10px;min-height:40px}
 #sideList .si button.pgb{min-height:30px;font-size:14px;padding:0 8px;border-radius:10px}
-#myList .mu,#myList .md{min-height:32px;min-width:30px;padding:0 4px;flex:none;background:#fff;color:var(--teal2);border:2px solid #cfe8e2;border-radius:10px;font-weight:800}
-.lt{font-weight:800}
 
 #sCard{background:#fff7fb;border:2px solid #f6c6d6;border-radius:20px;padding:12px 12px 10px;margin:6px 0 14px;box-shadow:0 4px 0 #f7dfe9}
 #sCard .sh{display:flex;align-items:center;gap:8px;font-weight:800;color:#7a1f47;font-size:17px;margin:0 0 8px}
@@ -182,6 +180,7 @@ body.wide #side{width:min(96vw,440px)}
 #sRes .sr .pb{flex:none;min-height:44px;min-width:46px;padding:2px 10px;background:#fde8ef;color:#a3164f;border:2px solid #f1cde1;border-radius:12px;font-size:19px;font-weight:700}
 #sRes .smsg{color:#6f6578;font-size:15px;padding:2px 2px 4px}
 #sRes .splay{color:#a3164f;font-weight:700;font-size:14px}
+
 </style>
 </head>
 <body>
@@ -193,7 +192,6 @@ body.wide #side{width:min(96vw,440px)}
 <button class="nav" data-v="pick" data-en="✅ Choose hizbs <span class='badge' id='navCnt'></span>">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
 <button class="nav" data-v="files" data-en="📁 Files & version">📁 الملفات والنسخة</button>
 <button class="nav" data-v="opts" data-en="⚙️ Play options">⚙️ خيارات التشغيل</button>
-<a id="timeNav" href="time.html" style="display:flex;width:100%;align-items:center;gap:8px;color:#fff;text-decoration:none;border-radius:14px;margin:4px 0;padding:12px 12px;font-size:18px;font-weight:700"><span style="background:#e8b923;border-radius:10px;padding:2px 8px;font-size:18px">👂</span> time</a>
 <div class="navh" id="sideHead">My list</div>
 <div id="sideList"></div>
 <div class="navh" data-en="The player is always at the bottom ▶">الصوت بالأسفل دائمًا ▶</div>
@@ -219,7 +217,6 @@ body.wide #side{width:min(96vw,440px)}
 <div id="listState" class="note"></div>
 <div id="progLine" class="prog"></div>
 <div id="myList"></div>
-<a id="timeTile" href="time.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;background:#fde8ef;border:2px solid #f6c6d6;border-radius:18px;padding:14px;margin:12px 0;color:#3a2530;font-weight:800;font-size:20px"><span style="background:#e8b923;border-radius:14px;padding:6px 12px;font-size:22px">👂</span><span style="flex:1">👂 time<small style="display:block;font-weight:400;font-size:13px;color:#7a6070">محاضرات صوتية · تنزيل وحذف</small></span><span style="color:#c2185b">‹</span></a>
 <div class="row"><button id="editList" class="sec" data-en="✎ Edit my list">✎ تعديل قائمتي</button></div>
 <p class="note" data-en="Everything else (choosing hizbs, files, options) is in the ☰ menu. The player is at the bottom.">باقي الأشياء في القائمة ☰ والمشغّل بالأسفل.</p>
 </section>
@@ -379,39 +376,10 @@ function toggleQ(h,q,on){dirty(h);
 }
 function setQrep(h,q,v){dirty(h);if(!qrep[h])qrep[h]={};qrep[h][q]=clampRep(v);refresh();save()}
 function getQrep(h,q){return (qrep[h]&&qrep[h][q])||1}
-function isL(x){return typeof x==='string'}
-function lesMap(){try{return JSON.parse(localStorage.getItem('timeLessons')||'{}')||{}}catch(e){return {}}}
-function lesDur(sec){var h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);if(m===60){h++;m=0}return h?(m?h+' س '+m+' د':h+' س'):m+' د'}
 function orderedSel(){
   var s=selected.slice();
-  if($('order').value==='num'){
-    var nums=s.filter(function(x){return !isL(x)}).sort(function(a,b){return a-b});
-    var k=0;s=s.map(function(x){return isL(x)?x:nums[k++]});
-  }
+  if($('order').value==='num')s.sort(function(a,b){return a-b});
   return s;
-}
-var LURL={},LPEND={};
-function prepLessons(){
-  var m=lesMap();
-  selected.forEach(function(t){
-    if(!isL(t)||LURL[t]||LPEND[t]||!m[t]||!window.caches)return;
-    LPEND[t]=1;
-    caches.open('time-audio-v1').then(function(c){return c.match(m[t].file)}).then(function(r){return r?r.blob():null}).then(function(b){if(b)LURL[t]=URL.createObjectURL(b);LPEND[t]=0;renderLists(orderedSel())}).catch(function(){LPEND[t]=0});
-  });
-}
-function moveSel(t,d){var i=selected.indexOf(t),j=i+d;if(i<0||j<0||j>=selected.length)return;var x=selected[i];selected[i]=selected[j];selected[j]=x;listOK=false;refresh();save()}
-function removeLesson(t){var i=selected.indexOf(t);if(i>=0)selected.splice(i,1);listOK=false;refresh();save()}
-function missingLessons(sel){var m=lesMap();return sel.filter(function(t){return isL(t)&&m[t]&&!LURL[t]})}
-function dlLessons(miss){
-  var m=lesMap(),tot=0;miss.forEach(function(t){tot+=m[t].bytes});
-  if(!confirm(L('في دروس لسه ما اتنزلتش ('+miss.length+' · '+(tot/1e6).toFixed(1)+' MB). تنزيلها دلوقتي؟','Some lessons are not downloaded ('+miss.length+' · '+(tot/1e6).toFixed(1)+' MB). Download now?')))return;
-  var seq=Promise.resolve();
-  miss.forEach(function(t){seq=seq.then(function(){
-    var it=m[t],chunks=[],got=0,ps=Promise.resolve();
-    it.parts.forEach(function(u){ps=ps.then(function(){return fetch(u).then(function(r){if(!r.ok)throw new Error('http');var rd=r.body.getReader();function pump(){return rd.read().then(function(x){if(x.done)return;chunks.push(x.value);got+=x.value.length;$('now').textContent=L('جاري تنزيل الدرس… ','Downloading lesson… ')+(got/1e6).toFixed(1)+' / '+(it.bytes/1e6).toFixed(1)+' MB';return pump()})}return pump()})})});
-    return ps.then(function(){var b=new Blob(chunks,{type:'audio/mpeg'});if(Math.abs(b.size-it.bytes)>2048)throw new Error('size');return caches.open('time-audio-v1').then(function(c){return c.put(it.file,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':String(b.size)}}))})});
-  })});
-  seq.then(function(){prepLessons();$('now').textContent=L('تم تنزيل الدروس. اضغطي تشغيل.','Lessons downloaded. Press play.')}).catch(function(){$('now').textContent=L('ما اتنزّلش. اتأكدي من الإنترنت وجرّبي تاني.','Download failed. Check the connection and try again.')});
 }
 function refresh(){
   var os=orderedSel();
@@ -443,7 +411,6 @@ function refresh(){
     if(!os.length){sm2.textContent=L('لم تختاري شيئًا بعد.','Nothing selected yet.')}
     else{
       var parts=os.map(function(h){
-        if(isL(h)){var lm=lesMap()[h];return '🎧 '+(lm?lm.title:L('درس','Lesson'))}
         var c=0;for(var q=1;q<=4;q++)if(qOn(h,q))c++;
         return L('حزب ','Hizb ')+h+(c<4?L(' ('+c+' من 4 أرباع)',' ('+c+' of 4 quarters)'):'')+((reps[h]||1)>1?' ×'+reps[h]:'');
       });
@@ -454,9 +421,9 @@ function refresh(){
   $('setSel').options[0].textContent=L('النسخة الأولى - حفص (عندك '+na+' من 240)','First version - Hafs (you have '+na+' of 240)');
   $('setSel').options[1].textContent=L('نسخة قصر المنفصل - غير موثّقة (عندك '+nq+' من 240)','Qasr al-munfasil version - unverified (you have '+nq+' of 240)');
   $('qnote').style.display=(cur==='q')?'':'none';
-  renderLists(os);prepLessons();
+  renderLists(os);
   var t=totalFiles();
-  $('stSel').textContent=os.filter(function(x){return !isL(x)}).length;$('stFiles').textContent=na+nq;
+  $('stSel').textContent=os.length;$('stFiles').textContent=na+nq;
   var nc=$('navCnt');nc.textContent=os.length;nc.classList.toggle('show',os.length>0);
   $('found').textContent=t?(L('تم العثور على '+t+' ملف من 240.'+(t<240?' الأحزاب الناقصة تظهر باهتة.':''),'Found '+t+' of 240 files.'+(t<240?' Hizbs with missing files look faded.':''))):(cur==='q'?L('لم يتم اختيار ملفات هذه النسخة بعد (D-ph-...).','No files chosen for this version yet (D-ph-...).'):L('لم يتم اختيار ملفات بعد.','No files chosen yet.'));
   $('found').className=(t&&t<240)?'warn':'note';
@@ -487,7 +454,6 @@ function stLabel(st){
   return L('○ لم يبدأ بعد','○ Not yet')+' · '+st.n+L(' مقطع',' clips');
 }
 function itemInfo(h){
-  if(isL(h)){var lm=lesMap()[h];return lm?(lesDur(lm.secs)+' · '+(lm.bytes/1e6).toFixed(1)+' MB'+(LURL[h]?'':L(' · غير منزّل',' · not downloaded'))):''}
   var qs=[],qr=[];
   for(var q=1;q<=4;q++)if(qOn(h,q)){qs.push('Q'+q);if(getQrep(h,q)>1)qr.push('Q'+q+' ×'+getQrep(h,q))}
   var s=(qs.length===4)?L('كل الأرباع','All quarters'):qs.join(', ');
@@ -502,26 +468,7 @@ function renderLists(os){
     var e1=document.createElement('p');e1.className='note';e1.textContent=L('قائمتك فارغة. افتحي القائمة ☰ ثم «اختيار الأحزاب».','Your list is empty. Open the ☰ menu, then "Choose hizbs".');ml.appendChild(e1);
     var e2=document.createElement('div');e2.className='none';e2.textContent=L('لم تختاري شيئًا بعد','Nothing chosen yet');sl.appendChild(e2);
   }
-  var hasL=os.some(isL)&&$('order').value==='pick';
   os.forEach(function(h,i){
-    if(isL(h)){
-      var lm=lesMap()[h],st0=statusOf(h);
-      var l1=document.createElement('div');l1.className='li';
-      l1.innerHTML='<span class="n">'+(i+1)+'</span><div class="tx"></div><button type="button" class="mu" aria-label="up">▲</button><button type="button" class="md" aria-label="down">▼</button><button type="button" class="rm" aria-label="remove">×</button>';
-      l1.querySelector('.tx').innerHTML='<span class="lt"></span><small></small>'+(st0?'<span class="stb"></span>':'');
-      l1.querySelector('.lt').textContent='🎧 '+(lm?lm.title:L('درس','Lesson'));
-      l1.querySelector('small').textContent=itemInfo(h);
-      if(st0){l1.classList.add('st-'+st0.s);l1.querySelector('.stb').textContent=stLabel(st0);if(st0.s==='done')l1.querySelector('.n').textContent='✓'}
-      l1.querySelector('.rm').onclick=function(){removeLesson(h)};
-      l1.querySelector('.mu').onclick=function(){moveSel(h,-1)};l1.querySelector('.md').onclick=function(){moveSel(h,1)};
-      if(!hasL){l1.querySelector('.mu').style.display='none';l1.querySelector('.md').style.display='none'}
-      ml.appendChild(l1);
-      var s1=document.createElement('div');s1.className='si';s1.innerHTML='<b>'+(i+1)+'</b><span></span>';
-      s1.querySelector('span').textContent='🎧 '+(lm?lm.title:L('درس','Lesson'));
-      if(st0){s1.classList.add('st-'+st0.s);s1.querySelector('b').textContent=(st0.s==='done')?'✓':(st0.s==='play'?'▶':(st0.s==='pause'?'⏸':(i+1)))}
-      sl.appendChild(s1);
-      return;
-    }
     var li=document.createElement('div');li.className='li';
     li.innerHTML='<span class="n">'+(i+1)+'</span><div class="tx"></div><button type="button" class="pgb" aria-label="pages">📖</button><button type="button" class="rm" aria-label="remove">×</button>';
     var st=statusOf(h);
@@ -529,7 +476,6 @@ function renderLists(os){
     if(st){li.classList.add('st-'+st.s);li.querySelector('.stb').textContent=stLabel(st);if(rpLabel(st))li.querySelector('.rp').textContent=rpLabel(st);if(st.s==='done')li.querySelector('.n').textContent='✓'}
     li.querySelector('small').textContent=L('الجزء ','Juz ')+Math.ceil(h/2)+' · '+itemInfo(h);
     li.querySelector('.rm').onclick=function(){toggle(h,false)};li.querySelector('.pgb').onclick=function(){openPages(h)};
-    if(hasL){var mu=document.createElement('button');mu.type='button';mu.className='mu';mu.textContent='▲';mu.setAttribute('aria-label','up');mu.onclick=function(){moveSel(h,-1)};var md=document.createElement('button');md.type='button';md.className='md';md.textContent='▼';md.setAttribute('aria-label','down');md.onclick=function(){moveSel(h,1)};li.insertBefore(mu,li.querySelector('.rm'));li.insertBefore(md,li.querySelector('.rm'))}
     ml.appendChild(li);
     var si=document.createElement('div');si.className='si';si.innerHTML='<b>'+(i+1)+'</b><span></span>';
     si.querySelector('span').textContent=L('حزب ','Hizb ')+h+' - '+itemInfo(h);
@@ -538,8 +484,8 @@ function renderLists(os){
     sl.appendChild(si);
   });
   var pl=$('progLine'),dn=0,any=false;
-  os.forEach(function(h){if(isL(h))return;var s=statusOf(h);if(s){any=true;if(s.s==='done')dn++}});
-  if(any){var tot=0;os.forEach(function(h){if(isL(h))return;var s=statusOf(h);if(s)tot++});
+  os.forEach(function(h){var s=statusOf(h);if(s){any=true;if(s.s==='done')dn++}});
+  if(any){var tot=0;os.forEach(function(h){var s=statusOf(h);if(s)tot++});
     pl.textContent=L('تم '+dn+' من '+tot+' أحزاب','Done '+dn+' of '+tot+' hizbs')+(playing&&qi>=0?L(' · المقطع '+(qi+1)+' من '+queue.length,' · clip '+(qi+1)+' of '+queue.length):'')}
   else pl.textContent='';
   var ls=$('listState');
@@ -551,13 +497,12 @@ function confirmList(){
   selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();showView('home');
 }
 function save(){try{localStorage.setItem('hizbSel',JSON.stringify({cf:conf,lo:listOK,set:cur,sp:$('speed').value,qs:qsel,qr:qrep,s:selected,r:reps,o:$('order').value,l:$('loop').checked}))}catch(e){}}
-function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=j.s||[];qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp}}catch(e){}}
+function load(){try{var j=JSON.parse(localStorage.getItem('hizbSel')||'null');if(j){selected=(j.s||[]).filter(function(x){return typeof x==='number'});qsel=j.qs||{};qrep=j.qr||{};selected.forEach(function(h){if(!qsel[h])setAllQ(h,true)});reps=j.r||{};$('order').value=j.o||'pick';$('loop').checked=!!j.l;if(j.sp)$('speed').value=j.sp}}catch(e){}}
 
 // queue: one entry per quarter file
 function buildQueue(sel,repMap,fileMap,qs,qr){
   var out=[];
   sel.forEach(function(h){
-    if(isL(h)){if(lesMap()[h])out.push({h:h,q:0,r:1,n:1,k:1,kn:1,L:true});return}
     var n=repMap[h]||1;
     for(var r=1;r<=n;r++)for(var q=1;q<=4;q++){
       if(!(qs&&qs[h]?qs[h][q]:true))continue;
@@ -571,10 +516,7 @@ function startPlay(){
   surahNow=null;
   var sel=orderedSel();
   if(!sel.length){$('now').textContent=L('اختاري حزبًا واحدًا على الأقل','Select at least one hizb');return}
-  var hasH=sel.some(function(x){return !isL(x)});
-  if(hasH&&!totalFiles()){$('now').textContent=L('اختاري ملفات الصوت أولًا','Choose the audio files first');return}
-  var miss=missingLessons(sel);
-  if(miss.length){dlLessons(miss);return}
+  if(!totalFiles()){$('now').textContent=L('اختاري ملفات الصوت أولًا','Choose the audio files first');return}
   queue=buildQueue(sel,reps,files,qsel,qrep);
   if(!queue.length){$('now').textContent=L('لا توجد ملفات للأحزاب المحددة','No files for the selected hizbs');return}
   selected.forEach(function(h){conf[h]=true});listOK=true;refresh();save();
@@ -589,17 +531,17 @@ function go(i){
   if(i>=queue.length){
     if($('loop').checked&&queue.length){i=0}else{finished=true;stopAll(L('انتهت القائمة','List finished'));return}
   }
-  qi=i;posI=i;finished=false;var e=queue[i],f=e.L?null:files[key(e.h,e.q)];
+  qi=i;posI=i;finished=false;var e=queue[i],f=files[key(e.h,e.q)];
   var oldURL=curURL;curURL=null;
   var a=$('au');
-  if(e.L){a.src=LURL[e.h]||''}else if(f.rel){a.src=f.rel}else{curURL=URL.createObjectURL(f);a.src=curURL}
+  if(f.rel){a.src=f.rel}else{curURL=URL.createObjectURL(f);a.src=curURL}
   if(oldURL){setTimeout(function(){try{URL.revokeObjectURL(oldURL)}catch(x){}},3000)}
   applySpeed();
   var p=a.play();if(p&&p.catch)p.catch(function(){});
-  if(e.L){var lm0=lesMap()[e.h];$('now').textContent='🎧 '+(lm0?lm0.title:L('درس','Lesson'))}else $('now').textContent=(surahNow?L('سورة ','Surah ')+surahNow.name+' · ':'')+(cur==='q'?L('[قصر] ','[Qasr] '):'')+L('الحزب '+e.h+' - الربع '+e.q+' من 4','Hizb '+e.h+' - Quarter '+e.q+' of 4');
-  $('sub').textContent=(surahNow?sqSub():'')+(e.L?'':'')+(e.n>1?L('تكرار الحزب '+e.r+' من '+e.n,'Hizb repeat '+e.r+' of '+e.n)+'  |  ':'')+(e.kn>1?L('تكرار الربع '+e.k+' من '+e.kn,'Quarter repeat '+e.k+' of '+e.kn)+'  |  ':'')+L('المقطع '+(i+1)+' من '+queue.length,'Clip '+(i+1)+' of '+queue.length)+(skipNote?'  |  '+skipNote:'');skipNote='';
+  $('now').textContent=(surahNow?L('سورة ','Surah ')+surahNow.name+' · ':'')+(cur==='q'?L('[قصر] ','[Qasr] '):'')+L('الحزب '+e.h+' - الربع '+e.q+' من 4','Hizb '+e.h+' - Quarter '+e.q+' of 4');
+  $('sub').textContent=(surahNow?sqSub():'')+(e.n>1?L('تكرار الحزب '+e.r+' من '+e.n,'Hizb repeat '+e.r+' of '+e.n)+'  |  ':'')+(e.kn>1?L('تكرار الربع '+e.k+' من '+e.kn,'Quarter repeat '+e.k+' of '+e.kn)+'  |  ':'')+L('المقطع '+(i+1)+' من '+queue.length,'Clip '+(i+1)+' of '+queue.length)+(skipNote?'  |  '+skipNote:'');skipNote='';
   renderLists(orderedSel());
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=e.L?new MediaMetadata({title:(lesMap()[e.h]||{title:'Lesson'}).title,artist:(lesMap()[e.h]||{who:''}).who}):new MediaMetadata({title:L('الحزب '+e.h+' - الربع '+e.q,'Hizb '+e.h+' - Quarter '+e.q),artist:L('الشيخ محمود خليل الحصري','Sheikh Mahmoud Khalil Al-Husary')})}catch(x){}}
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:L('الحزب '+e.h+' - الربع '+e.q,'Hizb '+e.h+' - Quarter '+e.q),artist:L('الشيخ محمود خليل الحصري','Sheikh Mahmoud Khalil Al-Husary')})}catch(x){}}
 }
 function applySpeed(){
   var a=$('au'),v=parseFloat($('speed').value)||1;
@@ -662,7 +604,7 @@ function init(){
     if(!playing||qi<0||!a.getAttribute('src'))return;
     if(er&&er.code===1)return;
     if(failIdx!==qi){failIdx=qi;var i0=qi;setTimeout(function(){if(playing&&qi===i0)go(i0)},300);return}
-    failIdx=-1;var e=queue[qi];skipNote=e.L?L('تعذّر تشغيل الدرس وتم تخطيه','Could not play the lesson, skipped it'):L('تعذّر تشغيل حزب '+e.h+' ربع '+e.q+' وتم تخطيه','Could not play hizb '+e.h+' quarter '+e.q+', skipped it');go(qi+1);
+    failIdx=-1;var e=queue[qi];skipNote=L('تعذّر تشغيل حزب '+e.h+' ربع '+e.q+' وتم تخطيه','Could not play hizb '+e.h+' quarter '+e.q+', skipped it');go(qi+1);
   });
   var au=$('au');
   au.addEventListener('ended',function(){if(window.__noEnded)return;adv()});
@@ -981,7 +923,6 @@ function sqHook(){
 }
 
 function clampH(v){v=parseInt(v,10);if(!(v>=1))v=1;return Math.min(v,60)}
-window.addEventListener('pageshow',function(ev){if(ev.persisted&&!playing)location.reload()});
 init();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
