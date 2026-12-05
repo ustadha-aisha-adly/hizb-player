@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نص السورة — PDF</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#fff;color:#1a1a1a;font-family:'Amiri Quran',serif;direction:rtl}
+.bar{position:sticky;top:0;z-index:9;background:#fffdf8;border:2px solid #f1cde1;border-radius:14px;padding:10px;margin:0 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar b{flex:1;font-family:system-ui,Tahoma,sans-serif;font-size:16px;color:#0f7a67}
+.bar button{font-family:system-ui,Tahoma,sans-serif;font-weight:700;font-size:16px;border:0;border-radius:12px;min-height:52px;padding:10px 18px;background:#2db39a;color:#fff;cursor:pointer}
+.bar button.sec{background:#fff;color:#0f7a67;border:2px solid #f1cde1}
+.head{text-align:center;border-bottom:3px double #c9a227;padding-bottom:8px;margin-bottom:14px}
+.head h1{font-family:'Amiri Quran',serif;font-size:28px;margin:0 0 4px;color:#0f5f50}
+.head .meta{font-family:system-ui,Tahoma,sans-serif;font-size:11px;color:#7a5a00}
+.basmala{text-align:center;font-size:22px;margin:8px 0 14px;color:#0f5f50}
+.text{text-align:justify;text-align-last:center;font-size:20px;line-height:2.35}
+.num{font-family:system-ui,Tahoma,sans-serif;font-size:12px;color:#8a6d00;border:1px solid #c9a227;border-radius:50%;padding:1px 4px;margin:0 3px;vertical-align:3px;display:inline-block;min-width:16px;text-align:center}
+.foot{margin-top:18px;border-top:1px solid #e0d3a8;padding-top:8px;font-family:system-ui,Tahoma,sans-serif;font-size:10px;color:#8a7a5a;text-align:center}
+.err{font-family:system-ui,Tahoma,sans-serif;color:#a3164f;font-size:15px;padding:10px;text-align:center}
+@media print{
+  .bar{display:none!important}
+  body{padding:0}
+  @page{size:A4;margin:16mm 14mm}
+  .head{margin-top:0}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b id="ttl">جاري التحميل…</b>
+  <button id="pr">📄 حفظ PDF / طباعة</button>
+  <button class="sec" id="bk">✕ رجوع</button>
+</div>
+<div id="doc"></div>
+
+<script>
+var NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+var AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n){var s=''+n,o='',i;for(i=0;i<s.length;i++)o+=AR[+s.charAt(i)];return o}
+function q(){var m=location.search.match(/[?&]n=(\d+)/);return m?parseInt(m[1],10):0}
+var n=q();
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function draw(verses){
+  var body='',i,v,num;
+  for(i=0;i<verses.length;i++){
+    v=verses[i];num=v.verse_key.split(':')[1];
+    body+='<span>'+esc(v.text_uthmani)+'</span><span class="num">'+ar(num)+'</span>';
+  }
+  var total=verses.length;
+  document.getElementById('doc').innerHTML=
+    '<div class="head"><h1>سورة '+(NAMES[n-1]||('' + n))+'</h1>'+
+    '<div class="meta">'+ar(total)+' آية · رواية حفص عن عاصم · الرسم العثماني · النص من Quran.com</div></div>'+
+    '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'+
+    '<div class="text">'+body+'</div>'+
+    '<div class="foot">سورة '+(NAMES[n-1]||'')+' — '+ar(total)+' آية — للمراجعة والحفظ</div>';
+  document.getElementById('ttl').textContent='سورة '+(NAMES[n-1]||'')+' · '+ar(total)+' آية';
+  document.title='سورة '+(NAMES[n-1]||'')+' — PDF';
+}
+function fail(t){
+  document.getElementById('doc').innerHTML='<p class="err">'+t+'</p>';
+  document.getElementById('ttl').textContent='تعذّر التحميل';
+}
+function go(){
+  if(!n){fail('مفيش رقم سورة في الرابط');return}
+  fetch('https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number='+n)
+    .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .then(function(d){
+      if(!d||!d.verses||!d.verses.length)throw new Error('empty');
+      draw(d.verses);
+      if(location.search.indexOf('noprint')>=0)return;
+      if(document.fonts&&document.fonts.ready){
+        document.fonts.ready.then(function(){setTimeout(function(){try{window.print()}catch(e){}},400)});
+      }else{setTimeout(function(){try{window.print()}catch(e){}},900)}
+    })
+    .catch(function(e){fail('محتاجة نت مرة واحدة عشان أجيب نص السورة ('+e.message+'). جرّبي تاني بعد ما النت يرجع.')});
+}
+document.getElementById('pr').onclick=function(){try{window.print()}catch(e){}};
+document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html'};
+go();
+</script>
+</body>
+</html>
