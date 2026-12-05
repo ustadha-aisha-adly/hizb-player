@@ -87,7 +87,8 @@ function loopN(){var v=parseInt($('loop').value,10);if(isNaN(v)||v<1)v=1;return 
 function say(t){$('msg').textContent=t}
 function openPdf(n){
   if(!n||n<1||n>114){say('اختاري سورة الأول');return}
-  window.open('surahs-pdf.html?n='+n,'_blank');
+  var w=window.open('surahs-pdf.html?n='+n,'_blank');
+  if(!w){location.href='surahs-pdf.html?n='+n}
 }
 function pdfNow(){var n=(idx>=0&&pl[idx])?pl[idx]:(pl.length?pl[pl.length-1]:0);openPdf(n)}
 function sub(){
