@@ -26,6 +26,8 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
 .pl button{min-height:42px;padding:4px 14px;font-size:16px;border-radius:12px;flex:0 0 auto}
 .pl .plinfo{flex:1;min-width:0}
 .pl .plinfo b{display:block;font-size:12.5px;font-weight:700;color:#0f7a67;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pls{display:block;font-size:11px;color:#8a6d00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pls.ok{color:#0f7a67;font-weight:700}
 .plbar{height:5px;background:#eee3c9;border-radius:99px;overflow:hidden;margin-top:4px}
 .plbar i{display:block;height:100%;width:0;background:#2db39a;border-radius:99px;transition:width .2s linear}
 .plt{font-size:11.5px;color:#8a6d00;flex:0 0 auto;font-variant-numeric:tabular-nums}
@@ -46,7 +48,7 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
   <button class="sec" id="bk">✕ رجوع</button>
   <div class="pl">
     <button id="plBtn" type="button" aria-label="تشغيل">▶</button>
-    <div class="plinfo"><b id="plName">الصوت</b><div class="plbar"><i id="plFill"></i></div></div>
+    <div class="plinfo"><b id="plName">الصوت</b><span class="pls" id="plState"></span><div class="plbar"><i id="plFill"></i></div></div>
     <span class="plt" id="plTime">٠:٠٠</span>
     <button class="sec" id="plRst" type="button" aria-label="من الأول">↺</button>
   </div>
@@ -128,21 +130,68 @@ if(n&&PAGES[n]){
   fail('مفيش سورة أو صفحة محددة.');
 }
 document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html'};
-var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName');
+var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName'),plState=document.getElementById('plState');
 var rec=qs('rec')||'ali-jaber';
+var ACACHE='mushaf-audio-v1';
+var AURL=null,ADL=false,ADONE=false,AURLSTR=null,ALOADED=0,ATOTAL=0;
 if(n&&PAGES[n]){
-  au.src='https://cdn.mp3quran.net/audio/'+rec+'/r1/'+pad(+n)+'.mp3';
+  AURLSTR='https://cdn.mp3quran.net/audio/'+rec+'/r1/'+pad(+n)+'.mp3';
   plName.textContent='سورة '+NAMES[+n-1];
 }else{
-  plBtn.disabled=true;plBtn.style.opacity='.45';plName.textContent='الصوت متاح لما تفتحي السورة من قائمتها';
+  plBtn.disabled=true;plBtn.style.opacity='.45';plName.textContent='الصوت متاح لما تفتحي السورة من قائمتها';plState.textContent='';
 }
 function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
-plBtn.onclick=function(){if(au.paused){au.play().catch(function(){});plBtn.textContent='⏸'}else{au.pause();plBtn.textContent='▶'}};
+function mb(b){return (b/1048576).toFixed(1)}
+function setDL(pct){
+  if(pct==null){plState.className='pls';plState.textContent='بيتحمّل كامل… '+mb(ALOADED)+' من '+mb(ATOTAL)+' ميجا';plFill.style.width=(ATOTAL?ALOADED/ATOTAL*100:0)+'%';return}
+  plState.className='pls';plState.textContent='بيتحمّل '+ar(Math.round(pct*100))+'٪ — '+mb(ALOADED)+' من '+mb(ATOTAL)+' ميجا';plFill.style.width=(pct*100)+'%';
+}
+function setDone(){ADONE=true;plState.className='pls ok';plState.textContent='✓ اتحمّل بالكامل — يشتغل من غير إنترنت';plFill.style.width='0%';plBtn.disabled=false;plBtn.style.opacity='1'}
+function setFail(){plState.className='pls';plState.textContent='التحميل وقف — دوسي ▶ عشان يجرب تاني';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%'}
+function cacheName(){return ACACHE}
+function ensureFull(){
+  if(!AURLSTR||ADONE||ADL)return;
+  ADL=true;ALOADED=0;ATOTAL=0;plBtn.disabled=true;plBtn.style.opacity='.55';setDL(null);
+  if(!('caches' in window)){ADL=false;setFail();return}
+  caches.open(ACACHE).then(function(c){return c.match(AURLSTR).then(function(hit){return {c:c,hit:hit}})}).then(function(o){
+    if(o.hit){return o.hit.blob().then(function(b){AURL=URL.createObjectURL(b);ADL=false;setDone()})}
+    return fetch(AURLSTR,{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw 0;
+      ATOTAL=+(r.headers.get('content-length')||0);
+      if(!r.body||!r.body.getReader)return r.blob().then(function(b){return {b:b}});
+      var rd=r.body.getReader(),chunks=[];
+      function step(){
+        return rd.read().then(function(x){
+          if(x.done)return {b:new Blob(chunks,{type:'audio/mpeg'})};
+          chunks.push(x.value);ALOADED+=x.value.length;
+          setDL(ATOTAL?ALOADED/ATOTAL:0);
+          return step();
+        });
+      }
+      return step();
+    }).then(function(o){
+      var b=o.b;
+      return caches.open(ACACHE).then(function(c2){
+        return c2.put(AURLSTR,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':''+b.size}}));
+      }).then(function(){AURL=URL.createObjectURL(b);ADL=false;setDone()});
+    });
+  }).catch(function(){ADL=false;setFail()});
+}
+function playFromCache(){
+  if(AURL){au.src=AURL;au.play().catch(function(){});return}
+  au.src=AURLSTR;au.play().catch(function(){});
+}
+plBtn.onclick=function(){
+  if(!AURLSTR)return;
+  if(!ADONE){ensureFull();return}
+  if(au.paused){playFromCache();plBtn.textContent='⏸'}else{au.pause();plBtn.textContent='▶'}
+};
 au.addEventListener('play',function(){plBtn.textContent='⏸'});
 au.addEventListener('pause',function(){plBtn.textContent='▶'});
-au.addEventListener('timeupdate',function(){var d=au.duration||0;plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
+au.addEventListener('timeupdate',function(){var d=au.duration||0;if(ADONE)plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
 au.addEventListener('ended',function(){plBtn.textContent='▶';plFill.style.width='0%';plTime.textContent=fmt(0)});
-document.getElementById('plRst').onclick=function(){au.currentTime=0;au.play().catch(function(){});plBtn.textContent='⏸'};
+document.getElementById('plRst').onclick=function(){au.currentTime=0;playFromCache();plBtn.textContent='⏸'};
+if(AURLSTR)ensureFull();
 
 </script>
 </body>
