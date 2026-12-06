@@ -57,7 +57,7 @@ a.pdflink{display:block;text-align:center;text-decoration:none;background:#fff;c
     <button class="sec" id="next">⏭ التالية</button>
   </div>
   <div class="prow">
-    <a id="pdfNow" class="pdflink" href="surahs-pdf.html?n=51" target="_blank" rel="noopener">📖 مصحف السورة</a>
+    <a id="pdfNow" class="pdflink" href="surahs-pdf.html?n=51&rec=ali-jaber" target="_blank" rel="noopener">📖 مصحف السورة</a>
   </div>
 </div>
 
@@ -88,12 +88,12 @@ function loopN(){var v=parseInt($('loop').value,10);if(isNaN(v)||v<1)v=1;return 
 function say(t){$('msg').textContent=t}
 function openPdf(n){
   if(!n||n<1||n>114){say('اختاري سورة الأول');return}
-  location.href='surahs-pdf.html?n='+n;
+  location.href='surahs-pdf.html?n='+n+'&rec='+$('rec').value;
 }
 function syncPdfLink(){
   var a=$('pdfNow');if(!a)return;
   var n=(idx>=0&&pl[idx])?pl[idx]:(pl.length?pl[pl.length-1]:0);
-  if(n)a.href='surahs-pdf.html?n='+n;
+  if(n)a.href='surahs-pdf.html?n='+n+'&rec='+$('rec').value;
 }
 function sub(){
   var it=pl[idx]||{};var a=['القارئ: '+recName()];
