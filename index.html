@@ -1408,5 +1408,19 @@ if(document.readyState!=='loading')sInitSurahs();else document.addEventListener(
 })();
 </script>
 <script>document.getElementById("sideX").onclick=function(){showView("home")};</script>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.ptab'));
+  function apply(){
+    var i=-1; tabs.forEach(function(t,j){if(t.classList.contains('on'))i=j;});
+    var vh=document.getElementById('v-home');
+    if(vh) vh.style.display=(i===1)?'none':'';
+    var tw=document.getElementById('todayWird');
+    if(tw && i===1) tw.style.display='none';
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(apply,0);setTimeout(apply,120);setTimeout(apply,400);});});
+  apply(); setTimeout(apply,600); setTimeout(apply,1500);
+})();
+</script>
 </body>
 </html>
