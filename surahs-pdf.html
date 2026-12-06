@@ -261,7 +261,7 @@ function playVerse(i){
     return;
   }
   var u=ayahUrl(k);
-  plName.textContent='الحصري — '+k.replace(':',' آية ');
+  plName.textContent=(CURBASE===HUS?'الحصري':'علي جابر')+' — '+k.replace(':',' آية ');
   setState('dl','آية '+ar(i+1)+' من '+ar(WQ.length)+'…');
   cacheGet(u).then(function(hit){
     if(hit)return hit.blob();
