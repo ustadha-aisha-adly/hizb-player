@@ -147,7 +147,8 @@ function cellOpts(id){
   return S.opts[id];
 }
 function repOpts(cur){var h='',i;for(i=0;i<REPS.length;i++){h+='<option value="'+REPS[i]+'"'+(cur===REPS[i]?' selected':'')+'>'+ar(REPS[i])+'</option>'}return h}
-function spOpts(cur){var h='',i;for(i=0;i<SPEEDS.length;i++){var v=SPEEDS[i];h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+ar(String(v).replace('.','٫'))+'×</option>'}return h}
+function spNum(v){var s=(''+v).replace('.','٫'),o='',i;for(i=0;i<s.length;i++){var ch=s.charAt(i);o+=(ch>='0'&&ch<='9')?AR[+ch]:ch}return o}
+function spOpts(cur){var h='',i;for(i=0;i<SPEEDS.length;i++){var v=SPEEDS[i];h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+spNum(v)+'×</option>'}return h}
 function cellVal(d,k){
   if(k==='sama'){
     if(!d.sama||!d.sama.length)return '—';
