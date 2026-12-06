@@ -23,6 +23,9 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
 .txt .n{font-family:system-ui,sans-serif;font-size:12px;color:#8a6d00;border:1px solid #c9a227;border-radius:50%;padding:0 5px;margin:0 4px;vertical-align:6px}
 .txt h3{font-family:system-ui,sans-serif;font-size:14px;color:#0f7a67;margin:0 0 10px}
 .pl{flex:1 0 100%;display:flex;align-items:center;gap:7px;min-height:42px;margin-top:2px}
+.pl2{flex:1 0 100%;display:flex;gap:6px;align-items:center;margin-top:2px}
+.pl2 label{flex:1;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#8a6d00}
+.pl2 select{flex:1;min-height:34px;border:1px solid #ecdfc4;background:#fff;border-radius:9px;font-family:inherit;font-weight:800;font-size:13px;color:#0f7a67;padding:1px;text-align:center;text-align-last:center}
 .pl button{min-height:40px;padding:3px 12px;font-size:16px;border-radius:11px;flex:0 0 auto}
 .pl .plinfo{flex:1;min-width:0}
 .pl .plinfo b{display:block;font-size:12.5px;font-weight:700;color:#0f7a67;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -54,6 +57,10 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
     <div class="plinfo"><b id="plName">الصوت</b><span class="pls" id="plState"></span><div class="plbar"><i id="plFill"></i></div></div>
     <span class="plt" id="plTime">٠:٠٠</span>
     <button class="sec" id="plRst" type="button" aria-label="من الأول">⏮</button>
+  </div>
+  <div class="pl2">
+    <label>السرعة <select id="plSp"></select></label>
+    <label>التكرار <select id="plRp"></select></label>
   </div>
 </div>
 <audio id="au" preload="none"></audio>
@@ -171,6 +178,16 @@ function wirdMode(hizb,fv,tv){
     });
   }).catch(function(){fail('تعذّر تحميل نطاق الورد')});
 }
+function setupPageQueue(a,b){
+  WIRD=true;
+  var pages=[],i;for(i=a;i<=b;i++)pages.push(i);
+  Promise.all(pages.map(versesOfPage)).then(function(all){
+    var flat=[];all.forEach(function(x){flat=flat.concat(x)});
+    WQ=flat;WI=0;
+    plName.textContent='الحصري — صفحة '+ar(a)+' إلى '+ar(b);
+    setState('ready');
+  }).catch(function(){setState('fail')});
+}
 function buildQueue(hizb){
   var pages=[],i;for(i=SPG;i<=EPG;i++)pages.push(i);
   var verseQ=Promise.all(pages.map(versesOfPage)).then(function(all){
@@ -198,6 +215,15 @@ function buildQueue(hizb){
 var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName'),plState=document.getElementById('plState');
 var rec=qs('rec')||'ali-jaber';
 var AURLSTR=null,AURL=null,ADL=false,ADONE=false,ALOADED=0,ATOTAL=0;
+var SPD=1,REP=1,PASSN=1;
+var ARD='٠١٢٣٤٥٦٧٨٩';
+function num2ar(v){var s=(''+v).replace('.','٫'),o='',i;for(i=0;i<s.length;i++){var ch=s.charAt(i);o+=(ch>='0'&&ch<='9')?ARD[+ch]:ch}return o}
+function fillSel(el,arr,cur){var h='',i;for(i=0;i<arr.length;i++){var v=arr[i];h+='<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+num2ar(v)+'</option>'}el.innerHTML=h}
+var SPDLIST=[0.75,1,1.25,1.5,1.75,2],REPLIST=[1,2,3,4,5,6,8,10];
+var selSp=document.getElementById('plSp'),selRp=document.getElementById('plRp');
+fillSel(selSp,SPDLIST,1);fillSel(selRp,REPLIST,1);
+selSp.onchange=function(){SPD=+selSp.value;if(au)au.playbackRate=SPD};
+selRp.onchange=function(){REP=+selRp.value;PASSN=1};
 function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
 function setState(k,extra){
   if(k==='ready'){plState.className='pls';plState.textContent='جاهز — '+ar(WQ.length)+' آية بصوت الحصري';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%';plBtn.textContent='▶';return}
@@ -249,7 +275,7 @@ if(!WIRD&&n&&PAGES[n]){
   AURLSTR='https://cdn.mp3quran.net/audio/'+rec+'/r1/'+pad(+n)+'.mp3';
   plName.textContent='سورة '+NAMES[+n-1];
 }else if(!WIRD){
-  plBtn.disabled=true;plBtn.style.opacity='.45';plName.textContent='الصوت متاح لما تفتحي السورة من قائمتها';
+  plName.textContent='الصوت';
 }
 function ensureFull(){
   if(!AURLSTR||ADONE||ADL)return;
@@ -268,10 +294,12 @@ plBtn.onclick=function(){
   if(!ADONE){ensureFull();return}
   if(au.paused){au.src=AURL;au.play().catch(function(){});plBtn.textContent='⏸'}else{au.pause();plBtn.textContent='▶'}
 };
-au.addEventListener('play',function(){plBtn.textContent='⏸'});
+au.addEventListener('play',function(){plBtn.textContent='⏸';au.playbackRate=SPD;au.defaultPlaybackRate=SPD});
 au.addEventListener('pause',function(){plBtn.textContent='▶'});
 au.addEventListener('timeupdate',function(){var d=au.duration||0;if(!WIRD&&ADONE)plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
 au.addEventListener('ended',function(){
+  if(PASSN<REP){PASSN++;if(WIRD){playVerse(WI)}else{au.currentTime=0;au.play().catch(function(){});plBtn.textContent='⏸'}return}
+  PASSN=1;
   if(WIRD){playVerse(WI+1);return}
   plBtn.textContent='▶';plFill.style.width='0%';plTime.textContent=fmt(0);
 });
@@ -286,15 +314,15 @@ if(hizb||fv){
   var r=PAGES[n],nm=NAMES[+n-1];
   renderPages(r[0],r[1],'مصحف المدينة — سورة '+nm,'صفحة '+ar(r[0])+' إلى '+ar(r[1])+' · '+ar(r[1]-r[0]+1)+' صفحة');
 }else if(p){
-  renderPages(+p,+p,'مصحف المدينة — صفحة '+ar(+p),'صفحة واحدة');
+  renderPages(+p,+p,'مصحف المدينة — صفحة '+ar(+p),'صفحة واحدة');setupPageQueue(+p,+p);
 }else if(from&&to){
-  renderPages(+from,+to,'مصحف المدينة','صفحة '+ar(+from)+' إلى '+ar(+to));
+  renderPages(+from,+to,'مصحف المدينة','صفحة '+ar(+from)+' إلى '+ar(+to));setupPageQueue(+from,+to);
 }else if(v){
   title('مصحف المدينة','جاري تحديد الصفحة…');
   pageOf(v).then(function(pg){
     if(!pg){fail('مش لاقي الصفحة');return}
     var parts=v.split(':');
-    renderPages(pg,pg,'مصحف المدينة — '+NAMES[+parts[0]-1]+' '+ar(+parts[1]),'صفحة '+ar(pg));
+    renderPages(pg,pg,'مصحف المدينة — '+NAMES[+parts[0]-1]+' '+ar(+parts[1]),'صفحة '+ar(pg));setupPageQueue(pg,pg);
   }).catch(function(){fail('تعذّر تحديد الصفحة')});
 }else{
   fail('مفيش سورة أو صفحة محددة.');
