@@ -54,11 +54,14 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .st.done{background:#eefaf6;color:#0f7a67;border:1px solid #bfe6dc}
 .st.pend{background:#fdf1f7;color:#a3164f;border:1px solid var(--pink)}
 .st.idle{background:#f6f1e6;color:var(--soft);border:1px solid #ecdfc4}
-.week{overflow-x:auto;background:#fff;border:2px solid #f3e6d2;border-radius:16px}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
-th,td{padding:8px 6px;border-bottom:1px solid #f3ece0;text-align:center}
-th{background:#f9f4e9;color:var(--teal2)}
-td.day{font-weight:800;color:var(--teal2);white-space:nowrap}
+.week{overflow:hidden;background:#fff;border:2px solid #f3e6d2;border-radius:16px}
+table{border-collapse:collapse;width:100%;max-width:100%;table-layout:fixed;font-size:12.5px}
+th,td{padding:7px 3px;border-bottom:1px solid #f3ece0;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
+th{background:#f9f4e9;color:var(--teal2);font-size:12px}
+th:nth-child(1),td:nth-child(1){width:19%}
+th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){width:16%}
+th:nth-child(5),td:nth-child(5){width:33%;font-size:11.5px}
+td.day{font-weight:800;color:var(--teal2);white-space:nowrap;font-size:12.5px}
 tbody tr{cursor:pointer}
 tr.now td{background:#eefaf6}
 tr.sel td{background:#fff7e3}
@@ -95,6 +98,8 @@ tr.sel td.day{text-decoration:underline}
   <div id="dayArea"></div>
   <div class="sec">السجل — <span id="logDay">النهاردة</span></div>
   <div class="log" id="logArea"></div>
+  <div class="sec">خطة الأسبوع</div>
+  <div class="week" id="weekArea"></div>
   <p class="foot">كل الأرقام دي في ملف <b>plan.json</b> — تتعدل كل أسبوع من غير ما نلمس الكود.</p>
 </div>
 <div class="bar" id="abar"><span class="bt" id="abarT">…</span><button id="abarStop">✕ وقفي</button></div>
@@ -358,7 +363,29 @@ function renderLog(){
   }
   document.getElementById('logArea').innerHTML=h;
 }
-function renderAll(){renderHeader();renderCells();renderLog();tick()}
+function renderWeek(){
+  var h='<table><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th><th>السماع</th></tr></thead><tbody>';
+  WEEK.forEach(function(k){
+    var d=PLAN.days[k];
+    if(!d)return;
+    var cls=(k===VIEW)?' class="sel"':((k===TODAY)?' class="now"':'');
+    h+='<tr'+cls+' data-k="'+k+'"><td class="day">'+d.name+'</td>';
+    if(d.special){
+      h+='<td colspan="4" class="sp">'+((d.special==='همة')?'يوم الهمة 🌿':'أجازة 🌸')+'</td>';
+    }else{
+      h+='<td>'+cellVal(d,'hifz')+'</td><td>'+cellVal(d,'qareeb')+'</td><td>'+cellVal(d,'baaeed')+'</td><td style="font-size:12px">'+cellVal(d,'sama')+'</td>';
+    }
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  var host=document.getElementById('weekArea');
+  host.innerHTML=h;
+  var rows=host.querySelectorAll('tbody tr');
+  for(var i=0;i<rows.length;i++){(function(r){
+    r.onclick=function(){setView(r.getAttribute('data-k'))};
+  })(rows[i])}
+}
+function renderAll(){renderHeader();renderCells();renderLog();renderWeek();tick()}
 function setView(k){
   if(!k||!PLAN.days[k])return;
   VIEW=k;
