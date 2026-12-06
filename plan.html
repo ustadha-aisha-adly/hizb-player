@@ -27,8 +27,9 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .intent small{display:block;margin-top:6px;color:var(--soft);font-size:13px}
 .sec{margin:16px 0 8px;font-size:15px;font-weight:800;color:var(--teal2);display:flex;align-items:center;gap:8px}
 .sec:after{content:"";flex:1;height:1px;background:var(--pink)}
-.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.wcard{flex:0 0 46%;max-width:250px;min-width:168px;scroll-snap-align:start;background:#fff;border:2px solid #f3e6d2;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;padding:6px 0 12px;overflow:visible}
+@media(max-width:430px){.ic{gap:5px}.ic button{min-height:44px;font-size:17px}.wname{font-size:13px}.wval{font-size:12px;padding:6px;min-height:38px}.opts select{font-size:13px;min-height:36px}.wcard{padding:9px;gap:6px}.num{width:28px;height:28px;flex:0 0 28px;font-size:14px}}
+.wcard{background:#fff;border:2px solid #f3e6d2;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .wcard.run{border-color:var(--teal);box-shadow:0 0 0 3px #d9f2ec}
 .wcard.done{border-color:var(--gold);background:#fffdf4}
 .wtop{display:flex;align-items:center;gap:8px}
