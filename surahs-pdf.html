@@ -31,6 +31,9 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
 .plbar{height:5px;background:#eee3c9;border-radius:99px;overflow:hidden;margin-top:4px}
 .plbar i{display:block;height:100%;width:0;background:#2db39a;border-radius:99px;transition:width .2s linear}
 .plt{font-size:11.5px;color:#8a6d00;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.wband{position:absolute;left:0;right:0;height:0;border-top:3px solid #c9a227;pointer-events:none}
+.wband span{position:absolute;right:6px;top:0;transform:translateY(-100%);background:#c9a227;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px 8px 0 0;font-family:system-ui,sans-serif}
+.pg{position:relative}
 @media print{
   .bar,.hint,.pg .cap{display:none!important}
   body{background:#fff}
@@ -62,54 +65,188 @@ var NAMES=["الفاتحة", "البقرة", "آل عمران", "النساء", 
 var AR='٠١٢٣٤٥٦٧٨٩';
 function ar(n){var s=''+n,o='',i;for(i=0;i<s.length;i++)o+=AR[+s.charAt(i)];return o}
 function pad(n){n=''+n;while(n.length<3)n='0'+n;return n}
+var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,600];
 var BASE='https://quran.islam-db.com/public/data/pages/quranpages_1024/images/page';
 var ALT='https://www.mp3quran.net/api/quran_pages_arabic/';
+var SVGB='https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/';
+var HUS='https://everyayah.com/data/Husary_128kbps/';
+var ACACHE='mushaf-audio-v1';
 var doc=document.getElementById('doc');
 function qs(k){var m=location.search.match(new RegExp('[?&]'+k+'=([^&]+)'));return m?decodeURIComponent(m[1]):''}
 function title(t,s){document.getElementById('ttl').innerHTML=t+'<small>'+(s||'')+'</small>';document.title=t}
 function fail(t){doc.innerHTML='<div class="err">'+t+'</div>'}
+function barH(){var b=document.querySelector('.bar');return b?b.offsetHeight:0}
+function mb(b){return (b/1048576).toFixed(1)}
+function jget(u){return fetch(u).then(function(r){return r.json()})}
+function pageOf(k){return jget('https://api.quran.com/api/v4/verses/by_key/'+k+'?fields=page_number').then(function(d){return d.verse.page_number})}
+function versesOfPage(pg){return jget('https://api.quran.com/api/v4/verses/by_page/'+pg+'?per_page=60').then(function(d){return (d.verses||[]).map(function(v){return v.verse_key})})}
+function ayahUrl(k){var a=k.split(':');return HUS+pad(+a[0])+pad(+a[1])+'.mp3'}
+
 function renderPages(a,b,label,sub){
   var i,out='';
   for(i=a;i<=b;i++){
-    out+='<div class="pg"><img loading="lazy" src="'+BASE+pad(i)+'.png" data-p="'+i+'" alt="صفحة '+i+'">'+
+    out+='<div class="pg" data-p="'+i+'"><img loading="lazy" src="'+BASE+pad(i)+'.png" data-p="'+i+'" alt="صفحة '+i+'">'+
          '<div class="cap">صفحة '+ar(i)+'</div></div>';
   }
   doc.innerHTML=out;
   var imgs=doc.getElementsByTagName('img'),k;
   for(k=0;k<imgs.length;k++){
-    imgs[k].onerror=function(){
-      var p=this.getAttribute('data-p');
-      this.onerror=null;
-      this.src=ALT+p+'.png';
-      this.setAttribute('data-alt','1');
-      setTimeout(function(){ if(!this.complete){ } }.bind(this),3000);
-    };
+    imgs[k].onerror=function(){var p=this.getAttribute('data-p');this.onerror=null;this.src=ALT+p+'.png'};
   }
   title(label,sub);
   document.getElementById('pr').onclick=function(){
     var done=0,tot=imgs.length;
     var go=function(){done++;if(done>=tot)window.print()};
-    for(var j=0;j<imgs.length;j++){
-      if(imgs[j].complete)go();
-      else{imgs[j].addEventListener('load',go);imgs[j].addEventListener('error',go)}
-    }
+    for(var j=0;j<imgs.length;j++){if(imgs[j].complete)go();else{imgs[j].addEventListener('load',go);imgs[j].addEventListener('error',go)}}
   };
 }
-function textFallback(a,b,label,sub){
-  fetch('https://api.quran.com/api/v4/verses/by_page/'+a+'?fields=text_uthmani&per_page=60')
-   .then(function(r){return r.json()})
-   .then(function(d){
-     var v=d.verses||[],h='<div class="txt"><h3>'+label+' — نص الآيات (الصفحة مش متاحة كصورة)</h3>';
-     v.forEach(function(x){
-       h+='<span class="n">'+ar(+x.verse_key.split(':')[1])+'</span>'+x.text_uthmani+' ';
-     });
-     h+='</div>';
-     doc.innerHTML=h;
-   }).catch(function(){fail('تعذّر تحميل الصفحة')});
+function renderSvgPages(a,b,label,sub){
+  var i,out='';
+  for(i=a;i<=b;i++){
+    out+='<div class="pg" data-p="'+i+'"><img loading="eager" src="'+SVGB+i+'.svg" data-p="'+i+'" alt="صفحة '+i+'">'+
+         '<div class="cap">صفحة '+ar(i)+'</div></div>';
+  }
+  doc.innerHTML=out;
+  var imgs=doc.getElementsByTagName('img'),k;
+  for(k=0;k<imgs.length;k++){
+    imgs[k].onerror=function(){var p=this.getAttribute('data-p');this.onerror=null;this.src=BASE+pad(p)+'.png'};
+  }
   title(label,sub);
+  document.getElementById('pr').onclick=function(){
+    var done=0,tot=imgs.length;
+    var go=function(){done++;if(done>=tot)window.print()};
+    for(var j=0;j<imgs.length;j++){if(imgs[j].complete)go();else{imgs[j].addEventListener('load',go);imgs[j].addEventListener('error',go)}}
+  };
 }
-var n=qs('n'), p=qs('p'), from=qs('from'), to=qs('to'), v=qs('v');
-if(n&&PAGES[n]){
+function markVerse(pg,key,label,doScroll){
+  var wrap=doc.querySelector('.pg[data-p="'+pg+'"]');if(!wrap)return;
+  Promise.all([versesOfPage(pg),fetch(SVGB+pg+'.svg').then(function(r){return r.text()})]).then(function(res){
+    var keys=res[0],svg=res[1],idx=keys.indexOf(key);if(idx<0)return;
+    var img=wrap.querySelector('img');
+    var w=img.clientWidth||wrap.clientWidth;
+    var box=document.createElement('div');
+    box.style.cssText='position:absolute;left:0;top:0;width:'+w+'px;height:0;overflow:hidden;opacity:0;pointer-events:none';
+    box.innerHTML=svg;wrap.appendChild(box);
+    var s=box.querySelector('svg');if(s){s.style.width=w+'px';s.style.height='auto'}
+    requestAnimationFrame(function(){
+      var marks=box.querySelectorAll('.ayah-mark'),m=marks[idx];if(!m)return;
+      var y=m.getBoundingClientRect().top-box.getBoundingClientRect().top;
+      var band=document.createElement('div');band.className='wband';band.style.top=Math.max(0,y-4)+'px';
+      band.innerHTML='<span>'+label+'</span>';wrap.appendChild(band);
+      box.parentNode.removeChild(box);
+      if(doScroll){
+        var top=wrap.offsetTop+y-barH()-8;
+        window.scrollTo(0,Math.max(0,top));
+      }
+    });
+  }).catch(function(){});
+}
+var WIRD=false,STARTK='',ENDK='',SPG=0,EPG=0,WQ=[],WI=0;
+function wirdMode(hizb,fv,tv){
+  WIRD=true;
+  var p1,p2;
+  if(hizb){
+    var h=Math.max(1,Math.min(60,+hizb));
+    p1=RUBP[4*(h-1)];p2=(h<60?RUBP[4*h]-1:604);
+  }
+  var res=fv?pageOf(fv).then(function(a){SPG=a;return tv?pageOf(tv):a}).then(function(b){EPG=b}):Promise.resolve().then(function(){SPG=p1;EPG=p2});
+  return res.then(function(){
+    return Promise.all([versesOfPage(SPG),versesOfPage(EPG)]).then(function(v){
+      STARTK=fv||v[0][0];ENDK=tv||v[1][v[1].length-1];
+      var lab=(fv?'الورد — من '+STARTK.replace(':',' آية ')+' إلى '+ENDK.replace(':',' آية '):'الورد — حزب '+ar(+hizb));
+      renderSvgPages(SPG,EPG,lab,'صفحة '+ar(SPG)+' إلى '+ar(EPG)+' · يبدأ من '+STARTK);
+      markVerse(SPG,STARTK,'بداية الورد',true);
+      if(ENDK)markVerse(EPG,ENDK,'نهاية الورد',false);
+      buildQueue();
+    });
+  }).catch(function(){fail('تعذّر تحميل نطاق الورد')});
+}
+function buildQueue(){
+  var pages=[],i;for(i=SPG;i<=EPG;i++)pages.push(i);
+  Promise.all(pages.map(versesOfPage)).then(function(all){
+    var flat=[];all.forEach(function(a){flat=flat.concat(a)});
+    var s=flat.indexOf(STARTK),e=flat.indexOf(ENDK);
+    if(s<0)s=0;if(e<0)e=flat.length-1;
+    WQ=flat.slice(s,e+1);WI=0;
+    plName.textContent='الحصري — ورد اليوم';
+    setState('ready');
+  }).catch(function(){});
+}
+var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName'),plState=document.getElementById('plState');
+var rec=qs('rec')||'ali-jaber';
+var AURLSTR=null,AURL=null,ADL=false,ADONE=false,ALOADED=0,ATOTAL=0;
+function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
+function setState(k,extra){
+  if(k==='ready'){plState.className='pls';plState.textContent='جاهز — '+ar(WQ.length)+' آية بصوت الحصري';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%';plBtn.textContent='▶';return}
+  if(k==='dl'){plState.className='pls';plState.textContent='بيتحمّل '+extra;return}
+  if(k==='done'){ADONE=true;plState.className='pls ok';plState.textContent='✓ اتحمّل بالكامل — يشتغل من غير إنترنت';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%';return}
+  if(k==='fail'){plState.className='pls';plState.textContent='التحميل وقف — دوسي ▶ عشان يجرب تاني';plBtn.disabled=false;plBtn.style.opacity='1';return}
+  if(k==='now'){plState.className='pls ok';plState.textContent=extra;return}
+}
+function cacheGet(u){return caches.open(ACACHE).then(function(c){return c.match(u)})}
+function fetchFull(u,onProg){
+  return fetch(u,{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw 0;
+    var tot=+(r.headers.get('content-length')||0),got=0;
+    if(!r.body||!r.body.getReader)return r.blob();
+    var rd=r.body.getReader(),ch=[];
+    function step(){return rd.read().then(function(x){if(x.done)return new Blob(ch,{type:'audio/mpeg'});ch.push(x.value);got+=x.value.length;if(onProg)onProg(got,tot);return step()})}
+    return step();
+  });
+}
+function playVerse(i){
+  if(i<0||i>=WQ.length){plBtn.textContent='▶';setState('now','خلص الورد ✓');return}
+  WI=i;var k=WQ[i],u=ayahUrl(k);
+  plName.textContent='الحصري — '+k.replace(':',' آية ');
+  setState('dl','آية '+ar(i+1)+' من '+ar(WQ.length)+'…');
+  cacheGet(u).then(function(hit){
+    if(hit)return hit.blob();
+    return fetchFull(u,function(g,t){setState('dl','آية '+ar(i+1)+' من '+ar(WQ.length)+' — '+Math.round(t?g/t*100:0)+'٪')}).then(function(b){
+      return caches.open(ACACHE).then(function(c){return c.put(u,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':''+b.size}}))}).then(function(){return b});
+    });
+  }).then(function(b){
+    au.src=URL.createObjectURL(b);au.play().catch(function(){});
+    plBtn.textContent='⏸';setState('now','آية '+ar(i+1)+' من '+ar(WQ.length)+' — بتشتغل من الجهاز');
+  }).catch(function(){setState('fail')});
+}
+if(!WIRD&&n&&PAGES[n]){
+  AURLSTR='https://cdn.mp3quran.net/audio/'+rec+'/r1/'+pad(+n)+'.mp3';
+  plName.textContent='سورة '+NAMES[+n-1];
+}else if(!WIRD){
+  plBtn.disabled=true;plBtn.style.opacity='.45';plName.textContent='الصوت متاح لما تفتحي السورة من قائمتها';
+}
+function ensureFull(){
+  if(!AURLSTR||ADONE||ADL)return;
+  ADL=true;ALOADED=0;ATOTAL=0;plBtn.disabled=true;plBtn.style.opacity='.55';plBtn.textContent='▶';
+  if(!('caches' in window)){ADL=false;setState('fail');return}
+  cacheGet(AURLSTR).then(function(hit){
+    if(hit)return hit.blob().then(function(b){AURL=URL.createObjectURL(b);ADL=false;setState('done')});
+    return fetchFull(AURLSTR,function(g,t){ALOADED=g;ATOTAL=t;plState.className='pls';plState.textContent='بيتحمّل '+Math.round(t?g/t*100:0)+'٪ — '+mb(g)+' من '+mb(t)+' ميجا';plFill.style.width=(t?g/t*100:0)+'%'}).then(function(b){
+      return caches.open(ACACHE).then(function(c){return c.put(AURLSTR,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':''+b.size}}))}).then(function(){AURL=URL.createObjectURL(b);ADL=false;setState('done')});
+    });
+  }).catch(function(){ADL=false;setState('fail')});
+}
+plBtn.onclick=function(){
+  if(WIRD){if(au.paused){playVerse(WI)}else{au.pause();plBtn.textContent='▶'}return}
+  if(!AURLSTR)return;
+  if(!ADONE){ensureFull();return}
+  if(au.paused){au.src=AURL;au.play().catch(function(){});plBtn.textContent='⏸'}else{au.pause();plBtn.textContent='▶'}
+};
+au.addEventListener('play',function(){plBtn.textContent='⏸'});
+au.addEventListener('pause',function(){plBtn.textContent='▶'});
+au.addEventListener('timeupdate',function(){var d=au.duration||0;if(!WIRD&&ADONE)plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
+au.addEventListener('ended',function(){
+  if(WIRD){playVerse(WI+1);return}
+  plBtn.textContent='▶';plFill.style.width='0%';plTime.textContent=fmt(0);
+});
+document.getElementById('plRst').onclick=function(){
+  if(WIRD){playVerse(0);return}
+  au.currentTime=0;au.src=AURL||AURLSTR;au.play().catch(function(){});plBtn.textContent='⏸';
+};
+var n=qs('n'), p=qs('p'), from=qs('from'), to=qs('to'), v=qs('v'), hizb=qs('hizb'), fv=qs('from_v'), tv=qs('to_v');
+if(hizb||fv){
+  wirdMode(hizb,fv,tv);
+}else if(n&&PAGES[n]){
   var r=PAGES[n],nm=NAMES[+n-1];
   renderPages(r[0],r[1],'مصحف المدينة — سورة '+nm,'صفحة '+ar(r[0])+' إلى '+ar(r[1])+' · '+ar(r[1]-r[0]+1)+' صفحة');
 }else if(p){
@@ -118,86 +255,22 @@ if(n&&PAGES[n]){
   renderPages(+from,+to,'مصحف المدينة','صفحة '+ar(+from)+' إلى '+ar(+to));
 }else if(v){
   title('مصحف المدينة','جاري تحديد الصفحة…');
-  fetch('https://api.quran.com/api/v4/verses/by_key/'+v+'?fields=page_number')
-   .then(function(r){return r.json()})
-   .then(function(d){
-     var pg=(d.verse&&d.verse.page_number)||null;
-     if(!pg){fail('مش لاقي الصفحة');return}
-     var parts=v.split(':');
-     renderPages(pg,pg,'مصحف المدينة — '+NAMES[+parts[0]-1]+' '+ar(+parts[1]),'صفحة '+ar(pg));
-   }).catch(function(){fail('تعذّر تحديد الصفحة')});
+  pageOf(v).then(function(pg){
+    if(!pg){fail('مش لاقي الصفحة');return}
+    var parts=v.split(':');
+    renderPages(pg,pg,'مصحف المدينة — '+NAMES[+parts[0]-1]+' '+ar(+parts[1]),'صفحة '+ar(pg));
+  }).catch(function(){fail('تعذّر تحديد الصفحة')});
 }else{
   fail('مفيش سورة أو صفحة محددة.');
 }
-document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html'};
-var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName'),plState=document.getElementById('plState');
-var rec=qs('rec')||'ali-jaber';
-var ACACHE='mushaf-audio-v1';
-var AURL=null,ADL=false,ADONE=false,AURLSTR=null,ALOADED=0,ATOTAL=0;
-if(n&&PAGES[n]){
-  AURLSTR='https://cdn.mp3quran.net/audio/'+rec+'/r1/'+pad(+n)+'.mp3';
-  plName.textContent='سورة '+NAMES[+n-1];
-}else{
-  plBtn.disabled=true;plBtn.style.opacity='.45';plName.textContent='الصوت متاح لما تفتحي السورة من قائمتها';plState.textContent='';
-}
-function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
-function mb(b){return (b/1048576).toFixed(1)}
-function setDL(pct){
-  if(pct==null){plState.className='pls';plState.textContent='بيتحمّل كامل… '+mb(ALOADED)+' من '+mb(ATOTAL)+' ميجا';plFill.style.width=(ATOTAL?ALOADED/ATOTAL*100:0)+'%';return}
-  plState.className='pls';plState.textContent='بيتحمّل '+ar(Math.round(pct*100))+'٪ — '+mb(ALOADED)+' من '+mb(ATOTAL)+' ميجا';plFill.style.width=(pct*100)+'%';
-}
-function setDone(){ADONE=true;plState.className='pls ok';plState.textContent='✓ اتحمّل بالكامل — يشتغل من غير إنترنت';plFill.style.width='0%';plBtn.disabled=false;plBtn.style.opacity='1'}
-function setFail(){plState.className='pls';plState.textContent='التحميل وقف — دوسي ▶ عشان يجرب تاني';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%'}
-function cacheName(){return ACACHE}
-function ensureFull(){
-  if(!AURLSTR||ADONE||ADL)return;
-  ADL=true;ALOADED=0;ATOTAL=0;plBtn.disabled=true;plBtn.style.opacity='.55';plBtn.textContent='▶';setDL(null);
-  if(!('caches' in window)){ADL=false;setFail();return}
-  caches.open(ACACHE).then(function(c){return c.match(AURLSTR).then(function(hit){return {c:c,hit:hit}})}).then(function(o){
-    if(o.hit){return o.hit.blob().then(function(b){AURL=URL.createObjectURL(b);ADL=false;setDone()})}
-    return fetch(AURLSTR,{cache:'no-store'}).then(function(r){
-      if(!r.ok)throw 0;
-      ATOTAL=+(r.headers.get('content-length')||0);
-      if(!r.body||!r.body.getReader)return r.blob().then(function(b){return {b:b}});
-      var rd=r.body.getReader(),chunks=[];
-      function step(){
-        return rd.read().then(function(x){
-          if(x.done)return {b:new Blob(chunks,{type:'audio/mpeg'})};
-          chunks.push(x.value);ALOADED+=x.value.length;
-          setDL(ATOTAL?ALOADED/ATOTAL:0);
-          return step();
-        });
-      }
-      return step();
-    }).then(function(o){
-      var b=o.b;
-      return caches.open(ACACHE).then(function(c2){
-        return c2.put(AURLSTR,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':''+b.size}}));
-      }).then(function(){AURL=URL.createObjectURL(b);ADL=false;setDone()});
-    });
-  }).catch(function(){ADL=false;setFail()});
-}
-function playFromCache(){
-  if(AURL){au.src=AURL;au.play().catch(function(){});return}
-  au.src=AURLSTR;au.play().catch(function(){});
-}
-plBtn.onclick=function(){
-  if(!AURLSTR)return;
-  if(!ADONE){ensureFull();return}
-  if(au.paused){playFromCache();plBtn.textContent='⏸'}else{au.pause();plBtn.textContent='▶'}
-};
-au.addEventListener('play',function(){plBtn.textContent='⏸'});
-au.addEventListener('pause',function(){plBtn.textContent='▶'});
-au.addEventListener('timeupdate',function(){var d=au.duration||0;if(ADONE)plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
-au.addEventListener('ended',function(){plBtn.textContent='▶';plFill.style.width='0%';plTime.textContent=fmt(0)});
-document.getElementById('plRst').onclick=function(){au.currentTime=0;playFromCache();plBtn.textContent='⏸'};
-if(AURLSTR){
+if(!WIRD&&AURLSTR){
   fetch(AURLSTR,{method:'HEAD'}).then(function(r){
     var sz=+(r.headers.get('content-length')||0);
     if(sz>41943040){plState.className='pls';plState.textContent='حجمها '+mb(sz)+' ميجا — دوسي ⬇ تنزّلها كاملة';plBtn.textContent='⬇'}
     else ensureFull();
   }).catch(function(){ensureFull()});
 }
+document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html'};
 
 </script>
 </body>
