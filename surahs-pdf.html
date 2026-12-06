@@ -22,6 +22,13 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
 .txt{background:#fff;border:1px solid #e6dcc2;border-radius:10px;padding:14px;font-family:"Amiri Quran","Traditional Arabic",serif;font-size:23px;line-height:2.3;text-align:justify}
 .txt .n{font-family:system-ui,sans-serif;font-size:12px;color:#8a6d00;border:1px solid #c9a227;border-radius:50%;padding:0 5px;margin:0 4px;vertical-align:6px}
 .txt h3{font-family:system-ui,sans-serif;font-size:14px;color:#0f7a67;margin:0 0 10px}
+.pl{flex:1 0 100%;display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px}
+.pl button{min-height:42px;padding:4px 14px;font-size:16px;border-radius:12px;flex:0 0 auto}
+.pl .plinfo{flex:1;min-width:0}
+.pl .plinfo b{display:block;font-size:12.5px;font-weight:700;color:#0f7a67;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plbar{height:5px;background:#eee3c9;border-radius:99px;overflow:hidden;margin-top:4px}
+.plbar i{display:block;height:100%;width:0;background:#2db39a;border-radius:99px;transition:width .2s linear}
+.plt{font-size:11.5px;color:#8a6d00;flex:0 0 auto;font-variant-numeric:tabular-nums}
 @media print{
   .bar,.hint,.pg .cap{display:none!important}
   body{background:#fff}
@@ -37,7 +44,14 @@ body{background:#f7f1e6;color:#1a1a1a;font-family:system-ui,Tahoma,sans-serif;di
   <div class="t" id="ttl">جاري التحميل…<small>مصحف المدينة النبوية</small></div>
   <button id="pr">📄 حفظ PDF / طباعة</button>
   <button class="sec" id="bk">✕ رجوع</button>
+  <div class="pl">
+    <button id="plBtn" type="button" aria-label="تشغيل">▶</button>
+    <div class="plinfo"><b id="plName">الصوت</b><div class="plbar"><i id="plFill"></i></div></div>
+    <span class="plt" id="plTime">٠:٠٠</span>
+    <button class="sec" id="plRst" type="button" aria-label="من الأول">↺</button>
+  </div>
 </div>
+<audio id="au" preload="none"></audio>
 <div class="wrap" id="doc"></div>
 <div class="hint">صفحات مصحف المدينة النبوية (٦٠٤ صفحات) — لو عايزة تحفظيها PDF اضغطي «📄 حفظ PDF / طباعة» واختاري «حفظ كـ PDF».</div>
 <script>
@@ -114,6 +128,22 @@ if(n&&PAGES[n]){
   fail('مفيش سورة أو صفحة محددة.');
 }
 document.getElementById('bk').onclick=function(){if(history.length>1)history.back();else location.href='surahs.html'};
+var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName');
+var rec=qs('rec')||'ali-jaber';
+if(n&&PAGES[n]){
+  au.src='https://cdn.mp3quran.net/audio/'+rec+'/r1/'+pad(+n)+'.mp3';
+  plName.textContent='سورة '+NAMES[+n-1];
+}else{
+  plBtn.disabled=true;plBtn.style.opacity='.45';plName.textContent='الصوت متاح لما تفتحي السورة من قائمتها';
+}
+function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
+plBtn.onclick=function(){if(au.paused){au.play().catch(function(){});plBtn.textContent='⏸'}else{au.pause();plBtn.textContent='▶'}};
+au.addEventListener('play',function(){plBtn.textContent='⏸'});
+au.addEventListener('pause',function(){plBtn.textContent='▶'});
+au.addEventListener('timeupdate',function(){var d=au.duration||0;plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
+au.addEventListener('ended',function(){plBtn.textContent='▶';plFill.style.width='0%';plTime.textContent=fmt(0)});
+document.getElementById('plRst').onclick=function(){au.currentTime=0;au.play().catch(function(){});plBtn.textContent='⏸'};
+
 </script>
 </body>
 </html>
