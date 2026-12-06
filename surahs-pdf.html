@@ -145,8 +145,8 @@ function markVerse(pg,key,label,doScroll){
       band.innerHTML='<span>'+label+'</span>';wrap.appendChild(band);
       box.parentNode.removeChild(box);
       if(doScroll){
-        var top=wrap.offsetTop+y-barH()-8;
-        window.scrollTo(0,Math.max(0,top));
+        var br=band.getBoundingClientRect();
+        window.scrollTo(0,Math.max(0,window.scrollY+br.top-barH()-6));
       }
     });
   }).catch(function(){});
