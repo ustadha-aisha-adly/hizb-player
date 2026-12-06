@@ -277,11 +277,21 @@ body.wide #side .view{width:100%}
 (function(){
   var tabs=document.querySelectorAll('#planTabs .ptab');
   var pf=document.getElementById('planFrame'),wf=document.getElementById('wirdFrame');
+  function cleanWird(){
+    try{
+      var d=wf.contentDocument;if(!d)return;
+      ['.wird-hero','.wird-today','.wird-indexbtn','.wird-days','.wird-note'].forEach(function(s){
+        var e=d.querySelector(s);if(e&&e.parentNode)e.parentNode.removeChild(e);
+      });
+    }catch(e){}
+  }
+  wf.addEventListener('load',function(){cleanWird();setTimeout(cleanWird,700);setTimeout(cleanWird,1600)});
+  setTimeout(cleanWird,700);setTimeout(cleanWird,1600);
   function show(t){
     var i;
     for(i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',tabs[i].getAttribute('data-t')===t);
     if(t==='plan'){pf.classList.remove('fr-off');wf.classList.add('fr-off')}
-    else{wf.classList.remove('fr-off');pf.classList.add('fr-off')}
+    else{wf.classList.remove('fr-off');pf.classList.add('fr-off');setTimeout(cleanWird,300);setTimeout(cleanWird,1200)}
   }
   var i;
   for(i=0;i<tabs.length;i++){(function(b){b.onclick=function(){show(b.getAttribute('data-t'))}})(tabs[i])}
