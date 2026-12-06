@@ -1418,6 +1418,14 @@ if(document.readyState!=='loading')sInitSurahs();else document.addEventListener(
     var tw=document.getElementById('todayWird');
     if(tw && i===1) tw.style.display='none';
     [].slice.call(document.querySelectorAll('.hero,#sCard')).forEach(function(e){ e.style.display=(i===1)?'none':''; });
+    var hh=document.getElementById('instHint');
+    if(!hh){
+      hh=document.createElement('div'); hh.id='instHint';
+      hh.style.cssText='margin:28px auto 0;max-width:300px;text-align:center;font:16px/1.9 system-ui,sans-serif;color:#8a4f74;background:#fff;border-radius:20px;padding:20px 16px;box-shadow:0 3px 14px rgba(180,120,160,.14)';
+      hh.innerHTML='اختاري وردك من تبويب <b>«أورادي»</b><br>وبعدين ارجعي هنا واضغطي <b>تشغيل</b>';
+      var mm=document.querySelector('main'); if(mm) mm.appendChild(hh);
+    }
+    hh.style.display=(i===1)?'block':'none';
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(apply,0);setTimeout(apply,120);setTimeout(apply,400);});});
   apply(); setTimeout(apply,600); setTimeout(apply,1500);
