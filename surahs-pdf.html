@@ -151,7 +151,7 @@ function setFail(){plState.className='pls';plState.textContent='التحميل �
 function cacheName(){return ACACHE}
 function ensureFull(){
   if(!AURLSTR||ADONE||ADL)return;
-  ADL=true;ALOADED=0;ATOTAL=0;plBtn.disabled=true;plBtn.style.opacity='.55';setDL(null);
+  ADL=true;ALOADED=0;ATOTAL=0;plBtn.disabled=true;plBtn.style.opacity='.55';plBtn.textContent='▶';setDL(null);
   if(!('caches' in window)){ADL=false;setFail();return}
   caches.open(ACACHE).then(function(c){return c.match(AURLSTR).then(function(hit){return {c:c,hit:hit}})}).then(function(o){
     if(o.hit){return o.hit.blob().then(function(b){AURL=URL.createObjectURL(b);ADL=false;setDone()})}
@@ -191,7 +191,13 @@ au.addEventListener('pause',function(){plBtn.textContent='▶'});
 au.addEventListener('timeupdate',function(){var d=au.duration||0;if(ADONE)plFill.style.width=(d?(au.currentTime/d*100):0)+'%';plTime.textContent=fmt(au.currentTime)});
 au.addEventListener('ended',function(){plBtn.textContent='▶';plFill.style.width='0%';plTime.textContent=fmt(0)});
 document.getElementById('plRst').onclick=function(){au.currentTime=0;playFromCache();plBtn.textContent='⏸'};
-if(AURLSTR)ensureFull();
+if(AURLSTR){
+  fetch(AURLSTR,{method:'HEAD'}).then(function(r){
+    var sz=+(r.headers.get('content-length')||0);
+    if(sz>41943040){plState.className='pls';plState.textContent='حجمها '+mb(sz)+' ميجا — دوسي ⬇ تنزّلها كاملة';plBtn.textContent='⬇'}
+    else ensureFull();
+  }).catch(function(){ensureFull()});
+}
 
 </script>
 </body>
