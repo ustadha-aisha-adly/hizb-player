@@ -147,7 +147,7 @@ function cellOpts(id){
   return S.opts[id];
 }
 function repOpts(cur){var h='',i;for(i=0;i<REPS.length;i++){h+='<option value="'+REPS[i]+'"'+(cur===REPS[i]?' selected':'')+'>'+ar(REPS[i])+'</option>'}return h}
-function spOpts(cur){var h='',i;for(i=0;i<SPEEDS.length;i++){var v=SPEEDS[i];h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+ar(String(v).replace('.','٫'))+'</option>'}return h}
+function spOpts(cur){var h='',i;for(i=0;i<SPEEDS.length;i++){var v=SPEEDS[i];h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+ar(String(v).replace('.','٫'))+'×</option>'}return h}
 function cellVal(d,k){
   if(k==='sama'){
     if(!d.sama||!d.sama.length)return '—';
@@ -219,8 +219,10 @@ function playNext(){
   if(REPSN>1)tag+=' · مرة '+ar(PASS)+' من '+ar(REPSN);
   showBar(tag);
   var a=audio();
+  a.defaultPlaybackRate=SPD;
   a.playbackRate=SPD;
   a.src=aurl(v.verse_key);
+  a.playbackRate=SPD;
   a.play().catch(function(){});
 }
 function playVerses(list,label,rep,sp){
@@ -329,8 +331,8 @@ function renderCells(){
          '<button class="r" data-a="read" data-k="'+k+'" title="قراءة">📖</button>'+
          '<button class="t" id="tb-'+k+'" data-a="timer" data-k="'+k+'" title="تايمر ١٥ دقيقة">⏱</button>'+
        '</div>'+
-       '<div class="opts"><label>تكرار (مرة) <select id="rp-'+k+'">'+repOpts(o.rep)+'</select></label>'+
-       '<label>سرعة (×) <select id="sp-'+k+'">'+spOpts(o.sp)+'</select></label></div>'+
+       '<div class="opts"><label>التكرار <select id="rp-'+k+'">'+repOpts(o.rep)+'</select></label>'+
+       '<label>السرعة <select id="sp-'+k+'">'+spOpts(o.sp)+'</select></label></div>'+
        '<div class="wtm" id="wtm-'+k+'">'+fmt(DUR)+'</div>'+
        '</div>';
   });
@@ -340,7 +342,7 @@ function renderCells(){
     var k=c[0],o=cellOpts(k);
     var rp=document.getElementById('rp-'+k),sp=document.getElementById('sp-'+k);
     if(rp)rp.onchange=function(){o.rep=+rp.value;saveS()};
-    if(sp)sp.onchange=function(){o.sp=+sp.value;saveS();if(AU)AU.playbackRate=o.sp};
+    if(sp)sp.onchange=function(){o.sp=+sp.value;SPD=o.sp;saveS();if(AU)AU.playbackRate=SPD};
   });
   var i,btns=host.querySelectorAll('.ic button');
   for(i=0;i<btns.length;i++){(function(b){
