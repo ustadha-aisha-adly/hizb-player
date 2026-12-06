@@ -407,8 +407,11 @@ function act(a,k){
   if(a==='read'){
     var pg=pagesOf(d,k),url;
     if(k==='sama'){
-      var r=(d.sama||[])[0];
-      url='surahs-pdf.html?v='+r.s+':'+r.a;
+      var sm=(d.sama||[]);
+      if(!sm.length){url='surahs-pdf.html';}
+      else{var a1=sm[0],b1=sm[sm.length-1];url='surahs-pdf.html?from_v='+a1.s+':'+a1.a+'&to_v='+b1.s+':'+b1.b;}
+    }else if(d[k]&&d[k].unit==='hizb'){
+      url='surahs-pdf.html?hizb='+d[k].value;
     }else if(pg&&pg[0]===pg[1]){
       url='surahs-pdf.html?p='+pg[0];
     }else if(pg){
