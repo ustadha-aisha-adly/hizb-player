@@ -81,6 +81,16 @@ function jget(u){return fetch(u).then(function(r){return r.json()})}
 function pageOf(k){return jget('https://api.quran.com/api/v4/verses/by_key/'+k+'?fields=page_number').then(function(d){return d.verse.page_number})}
 function versesOfPage(pg){return jget('https://api.quran.com/api/v4/verses/by_page/'+pg+'?per_page=60').then(function(d){return (d.verses||[]).map(function(v){return v.verse_key})})}
 function ayahUrl(k){var a=k.split(':');return HUS+pad(+a[0])+pad(+a[1])+'.mp3'}
+function idbOpen(){return new Promise(function(res,rej){var r=indexedDB.open('hizbAudio',1);r.onsuccess=function(){res(r.result)};r.onerror=function(){rej()}}) }
+function idbKeys(){return idbOpen().then(function(db){
+  if(!db.objectStoreNames.contains('f'))return [];
+  return new Promise(function(res){var out=[],tx=db.transaction('f','readonly'),cur=tx.objectStore('f').openCursor();
+    cur.onsuccess=function(e){var c=e.target.result;if(c){out.push(c.key);c.continue()}else res(out)};cur.onerror=function(){res(out)}});
+}).catch(function(){return []})}
+function idbGet(k){return idbOpen().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction('f','readonly'),g=tx.objectStore('f').get(k);
+  g.onsuccess=function(){res(g.result)};g.onerror=function(){rej()}})}).catch(function(){return null})}
+function p2(n){return (n<10?'0':'')+n}
 
 function renderPages(a,b,label,sub){
   var i,out='';
@@ -157,20 +167,33 @@ function wirdMode(hizb,fv,tv){
       renderSvgPages(SPG,EPG,lab,'صفحة '+ar(SPG)+' إلى '+ar(EPG)+' · يبدأ من '+STARTK);
       markVerse(SPG,STARTK,'بداية الورد',true);
       if(ENDK)markVerse(EPG,ENDK,'نهاية الورد',false);
-      buildQueue();
+      buildQueue(hizb);
     });
   }).catch(function(){fail('تعذّر تحميل نطاق الورد')});
 }
-function buildQueue(){
+function buildQueue(hizb){
   var pages=[],i;for(i=SPG;i<=EPG;i++)pages.push(i);
-  Promise.all(pages.map(versesOfPage)).then(function(all){
+  var verseQ=Promise.all(pages.map(versesOfPage)).then(function(all){
     var flat=[];all.forEach(function(a){flat=flat.concat(a)});
     var s=flat.indexOf(STARTK),e=flat.indexOf(ENDK);
     if(s<0)s=0;if(e<0)e=flat.length-1;
-    WQ=flat.slice(s,e+1);WI=0;
-    plName.textContent='الحصري — ورد اليوم';
-    setState('ready');
-  }).catch(function(){});
+    return flat.slice(s,e+1);
+  });
+  if(hizb){
+    var re=new RegExp('H'+p2(+hizb)+'Q([1-9])','i');
+    idbKeys().then(function(ks){
+      var m=ks.filter(function(k){return re.test(k)}).sort();
+      if(m.length){
+        WQ=m.map(function(k){return 'IDB:'+k});WI=0;
+        plName.textContent='الحصري — حزب '+ar(+hizb);
+        setState('ready');setState('now','ملفات الحزب المحفوظة على الجهاز ('+ar(m.length)+' ربع)');
+        return;
+      }
+      verseQ.then(function(q){WQ=q;WI=0;plName.textContent='الحصري — ورد اليوم';setState('ready')});
+    });
+  }else{
+    verseQ.then(function(q){WQ=q;WI=0;plName.textContent='الحصري — ورد اليوم';setState('ready')});
+  }
 }
 var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName'),plState=document.getElementById('plState');
 var rec=qs('rec')||'ali-jaber';
@@ -196,7 +219,20 @@ function fetchFull(u,onProg){
 }
 function playVerse(i){
   if(i<0||i>=WQ.length){plBtn.textContent='▶';setState('now','خلص الورد ✓');return}
-  WI=i;var k=WQ[i],u=ayahUrl(k);
+  WI=i;var k=WQ[i];
+  if(k.indexOf('IDB:')===0){
+    var fk=k.slice(4);
+    plName.textContent='الحصري — '+fk;
+    setState('now','بيتشغّل من ملفات الحزب على الجهاز');
+    idbGet(fk).then(function(f){
+      if(!f){setState('fail');return}
+      var b=(f instanceof Blob)?f:new Blob([f],{type:'audio/mpeg'});
+      au.src=URL.createObjectURL(b);au.play().catch(function(){});
+      plBtn.textContent='⏸';
+    });
+    return;
+  }
+  var u=ayahUrl(k);
   plName.textContent='الحصري — '+k.replace(':',' آية ');
   setState('dl','آية '+ar(i+1)+' من '+ar(WQ.length)+'…');
   cacheGet(u).then(function(hit){
