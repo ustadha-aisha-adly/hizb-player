@@ -280,6 +280,7 @@ body.wide #side .view{width:100%}
   function cleanWird(){
     try{
       var d=wf.contentDocument;if(!d)return;
+      if(!d.getElementById('inst-hide')){var s=d.createElement('style');s.id='inst-hide';s.textContent='.wird-page{display:none!important}';d.head.appendChild(s);}
       ['.wird-hero','.wird-today','.wird-indexbtn','.wird-days','.wird-note'].forEach(function(s){
         var e=d.querySelector(s);if(e&&e.parentNode)e.parentNode.removeChild(e);
       });
