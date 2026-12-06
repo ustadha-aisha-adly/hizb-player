@@ -77,6 +77,8 @@ var BASE='https://quran.islam-db.com/public/data/pages/quranpages_1024/images/pa
 var ALT='https://www.mp3quran.net/api/quran_pages_arabic/';
 var SVGB='https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/';
 var HUS='https://everyayah.com/data/Husary_128kbps/';
+var ALI='https://everyayah.com/data/Ali_Jaber_64kbps/';
+var CURBASE=ALI;
 var ACACHE='mushaf-audio-v1';
 var doc=document.getElementById('doc');
 function qs(k){var m=location.search.match(new RegExp('[?&]'+k+'=([^&]+)'));return m?decodeURIComponent(m[1]):''}
@@ -87,7 +89,7 @@ function mb(b){return (b/1048576).toFixed(1)}
 function jget(u){return fetch(u).then(function(r){return r.json()})}
 function pageOf(k){return jget('https://api.quran.com/api/v4/verses/by_key/'+k+'?fields=page_number').then(function(d){return d.verse.page_number})}
 function versesOfPage(pg){return jget('https://api.quran.com/api/v4/verses/by_page/'+pg+'?per_page=60').then(function(d){return (d.verses||[]).map(function(v){return v.verse_key})})}
-function ayahUrl(k){var a=k.split(':');return HUS+pad(+a[0])+pad(+a[1])+'.mp3'}
+function ayahUrl(k){var a=k.split(':');return CURBASE+pad(+a[0])+pad(+a[1])+'.mp3'}
 function idbOpen(){return new Promise(function(res,rej){var r=indexedDB.open('hizbAudio',1);r.onsuccess=function(){res(r.result)};r.onerror=function(){rej()}}) }
 function idbKeys(){return idbOpen().then(function(db){
   if(!db.objectStoreNames.contains('f'))return [];
@@ -184,7 +186,7 @@ function setupPageQueue(a,b){
   Promise.all(pages.map(versesOfPage)).then(function(all){
     var flat=[];all.forEach(function(x){flat=flat.concat(x)});
     WQ=flat;WI=0;
-    plName.textContent='الحصري — صفحة '+ar(a)+' إلى '+ar(b);
+    CURBASE=ALI;plName.textContent='علي جابر — صفحة '+ar(a)+' إلى '+ar(b);
     setState('ready');
   }).catch(function(){setState('fail')});
 }
@@ -202,14 +204,14 @@ function buildQueue(hizb){
       var m=ks.filter(function(k){return re.test(k)}).sort();
       if(m.length){
         WQ=m.map(function(k){return 'IDB:'+k});WI=0;
-        plName.textContent='الحصري — حزب '+ar(+hizb);
+        CURBASE=HUS;plName.textContent='الحصري — حزب '+ar(+hizb);
         setState('ready');setState('now','ملفات الحزب المحفوظة على الجهاز ('+ar(m.length)+' ربع)');
         return;
       }
-      verseQ.then(function(q){WQ=q;WI=0;plName.textContent='الحصري — ورد اليوم';setState('ready')});
+      verseQ.then(function(q){WQ=q;WI=0;CURBASE=ALI;plName.textContent='علي جابر — ورد اليوم';setState('ready')});
     });
   }else{
-    verseQ.then(function(q){WQ=q;WI=0;plName.textContent='الحصري — ورد اليوم';setState('ready')});
+    verseQ.then(function(q){WQ=q;WI=0;CURBASE=ALI;plName.textContent='علي جابر — ورد اليوم';setState('ready')});
   }
 }
 var au=document.getElementById('au'),plBtn=document.getElementById('plBtn'),plFill=document.getElementById('plFill'),plTime=document.getElementById('plTime'),plName=document.getElementById('plName'),plState=document.getElementById('plState');
@@ -226,7 +228,7 @@ selSp.onchange=function(){SPD=+selSp.value;if(au)au.playbackRate=SPD};
 selRp.onchange=function(){REP=+selRp.value;PASSN=1};
 function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
 function setState(k,extra){
-  if(k==='ready'){plState.className='pls';plState.textContent='جاهز — '+ar(WQ.length)+' آية بصوت الحصري';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%';plBtn.textContent='▶';return}
+  if(k==='ready'){plState.className='pls';plState.textContent='جاهز — '+ar(WQ.length)+' آية بصوت '+(CURBASE===HUS?'الحصري':'علي جابر');plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%';plBtn.textContent='▶';return}
   if(k==='dl'){plState.className='pls';plState.textContent='بيتحمّل '+extra;return}
   if(k==='done'){ADONE=true;plState.className='pls ok';plState.textContent='✓ اتحمّل بالكامل — يشتغل من غير إنترنت';plBtn.disabled=false;plBtn.style.opacity='1';plFill.style.width='0%';return}
   if(k==='fail'){plState.className='pls';plState.textContent='التحميل وقف — دوسي ▶ عشان يجرب تاني';plBtn.disabled=false;plBtn.style.opacity='1';return}
