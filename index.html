@@ -222,6 +222,7 @@ body.wide #side .view{width:100%}
 <button class="nav" data-v="wird" data-en="🌿 Daily wird">🌿 الورد اليومي</button>
 <button class="nav" data-v="pick" data-en="✅ Choose hizbs <span class='badge' id='navCnt'></span>">✅ اختيار الأحزاب <span class="badge" id="navCnt"></span></button>
 <button class="nav" data-v="surah" data-en="🕌 Surahs">🕌 سور</button>
+<button class="nav" data-v="fav" data-en="⭐ Favorites">⭐ المفضلة</button>
 <button class="nav" data-v="files" data-en="📁 Files & version">📁 الملفات والنسخة</button>
 <button class="nav" data-v="opts" data-en="⚙️ Play options">⚙️ خيارات التشغيل</button>
 <div class="navh" id="sideHead">My list</div>
@@ -314,6 +315,22 @@ body.wide #side .view{width:100%}
 <div class="row"><button id="confList2" data-en="✔ Confirm my list">✔ تأكيد قائمتي</button></div>
 </section>
 
+<section id="v-fav" class="view" hidden>
+<h2 data-en="Favorites">المفضلة</h2>
+<div class="card2">
+<p class="note" style="margin:0 0 10px" data-en="Add a surah in any reciter's voice. Each one has its own audio download button. No pages.">ضيفي سورة بصوت أي قارئ. كل سورة ليها زرار تحميل الصوت لوحدها، من غير أي صفحات.</p>
+<label style="display:block;font-weight:700;margin-bottom:6px" data-en="Reciter">القارئ</label>
+<select id="favRec" style="width:100%"></select>
+<label style="display:block;font-weight:700;margin:12px 0 6px" data-en="Surah">السورة</label>
+<select id="favSur" style="width:100%"></select>
+<div class="row"><button id="favAdd" type="button" data-en="➕ Add to favorites">➕ ضيفي للمفضلة</button></div>
+<div id="favMsg" class="note" style="min-height:20px"></div>
+</div>
+<div class="card2">
+<h3 style="margin:2px 0 10px" data-en="In my favorites">اللي في المفضلة <span class="note" id="favCount"></span></h3>
+<div id="favList"></div>
+</div>
+</section>
 <section id="v-files" class="view" hidden>
 <h2 data-en="Files & version">الملفات والنسخة</h2>
 <p class="note" data-en="After downloading the Quran and unzipping it, tap &quot;Choose files&quot; and select all the mp3 files (named like <bdi>P01H01Q1.mp3</bdi>, meaning hizb 1, quarter 1). You can also choose the whole folder. Files of the qasr al-munfasil version (named like <bdi>D-ph-p01H01Q01.mp3</bdi>) are saved automatically as a separate second version and do not touch the first one. Files are kept in the browser after the first choice.">بعد تحميل المصحف وفك الضغط، اضغطي «اختيار الملفات» واختاري كل ملفات mp3 (أسماؤها مثل <bdi>P01H01Q1.mp3</bdi> أي الحزب ١ الربع ١). يمكنك اختيار المجلد كله. ملفات نسخة قصر المنفصل (أسماؤها مثل <bdi>D-ph-p01H01Q01.mp3</bdi>) تُحفظ تلقائيًا كنسخة ثانية منفصلة ولا تمسّ النسخة الأولى. تُحفظ الملفات في المتصفح بعد أول اختيار.</p>
@@ -810,7 +827,7 @@ function syncChev(){var navs=document.querySelectorAll('.nav');for(var i=0;i<nav
 function showView(v){
   if(v!=='home'&&v===openPanel&&document.body.classList.contains('menu'))v='home';
   var panel=(v==='home')?'':v;openPanel=panel;
-  ['pick','files','opts','wird','surah'].forEach(function(n){
+  ['pick','files','opts','wird','surah','fav'].forEach(function(n){
     var el=$('v-'+n);
     if(n==='wird'){el.hidden=false;el.classList.toggle('offstage',n!==panel)}
     else{el.hidden=(n!==panel)}
@@ -825,7 +842,7 @@ function showView(v){
 var stk=[];
 function openLayer(n){stk.push(n);try{history.pushState({l:stk.length},'')}catch(e){}}
 function hideLayer(n){
-  if(n==='menu'){document.body.classList.remove('menu','wide');openPanel='';['pick','files','opts','wird','surah'].forEach(function(x){$('v-'+x).hidden=true});syncChev()}
+  if(n==='menu'){document.body.classList.remove('menu','wide');openPanel='';['pick','files','opts','wird','surah','fav'].forEach(function(x){$('v-'+x).hidden=true});syncChev()}
   if(n==='pages'){pgHide()}
 }
 var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,600];
@@ -1429,6 +1446,67 @@ if(document.readyState!=='loading')sInitSurahs();else document.addEventListener(
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(apply,0);setTimeout(apply,120);setTimeout(apply,400);});});
   apply(); setTimeout(apply,600); setTimeout(apply,1500);
+})();
+</script>
+<script>
+(function(){
+  var FR=[[7,'مشاري راشد العفاسي'],[6,'محمود خليل الحصري'],[2,'عبد الباسط عبد الصمد'],[1,'عبد الباسط عبد الصمد (مجوّد)'],[3,'عبد الرحمن السديس'],[10,'سعود الشريم'],[9,'محمد صديق المنشاوي'],[4,'أبو بكر الشاطري'],[5,'هاني الرفاعي'],[97,'ياسر الدوسري'],[161,'خليفة الطنيجي']];
+  function $(i){return document.getElementById(i)}
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+  var rec=$('favRec'), sur=$('favSur');
+  if(!rec||!sur) return;
+  FR.forEach(function(r){var o=document.createElement('option');o.value=r[0];o.textContent=r[1];rec.appendChild(o)});
+  var SN=(typeof SNAMES!=='undefined'&&SNAMES&&SNAMES.length===114)?SNAMES:null;
+  for(var i=1;i<=114;i++){var o=document.createElement('option');o.value=i;o.textContent=ar(i)+'. '+(SN?SN[i-1]:('سورة '+ar(i)));sur.appendChild(o)}
+  sur.value=18;
+  var list=[]; try{list=JSON.parse(localStorage.getItem('favAudio')||'[]')}catch(e){list=[]}
+  function save(){try{localStorage.setItem('favAudio',JSON.stringify(list))}catch(e){}}
+  function recName(id){for(var i=0;i<FR.length;i++)if(String(FR[i][0])===String(id))return FR[i][1];return ''}
+  function surName(n){return SN?SN[n-1]:('سورة '+ar(n))}
+  function render(){
+    var box=$('favList'); box.innerHTML='';
+    $('favCount').textContent=list.length?('('+ar(list.length)+')'):'';
+    if(!list.length){box.innerHTML='<p class="note">لسه مفيش حاجة. اختاري قارئ وسورة واضغطي «ضيفي للمفضلة».</p>';return}
+    list.forEach(function(it,ix){
+      var d=document.createElement('div'); d.className='card2'; d.style.margin='0 0 10px';
+      var t=document.createElement('div'); t.style.cssText='font-weight:700;font-size:17px;margin-bottom:4px';
+      t.textContent='سورة '+surName(it.s)+' — '+recName(it.r);
+      var row=document.createElement('div'); row.className='row';
+      var b=document.createElement('button'); b.type='button'; b.textContent='⬇ تحميل الصوت';
+      var x=document.createElement('button'); x.type='button'; x.className='sec'; x.textContent='✕ حذف';
+      b.onclick=function(){dl(it,b)};
+      x.onclick=function(){list.splice(ix,1);save();render()};
+      row.appendChild(b); row.appendChild(x);
+      d.appendChild(t);
+      if(it.mb){var sub=document.createElement('div'); sub.className='note'; sub.textContent='الحجم '+ar(it.mb)+' ميجا'; d.appendChild(sub)}
+      d.appendChild(row);
+      box.appendChild(d);
+    });
+  }
+  function dl(it,btn){
+    var old=btn.textContent; btn.disabled=true; btn.textContent='بيتحمّل…';
+    fetch('https://api.quran.com/api/v4/chapter_recitations/'+it.r+'/'+it.s).then(function(r){return r.json()}).then(function(j){
+      return fetch(j.audio_file.audio_url);
+    }).then(function(res){ if(!res.ok) throw new Error('http'); return res.blob(); }).then(function(blob){
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='سورة '+surName(it.s)+' - '+recName(it.r)+'.mp3';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},120000);
+      btn.textContent='✓ اتحمّل'; btn.disabled=false;
+      setTimeout(function(){btn.textContent=old},5000);
+    }).catch(function(){ btn.textContent='مش عارف أنزّلها — جرّبي تاني'; btn.disabled=false; });
+  }
+  $('favAdd').onclick=function(){
+    var r=+rec.value, s=+sur.value, msg=$('favMsg');
+    for(var i=0;i<list.length;i++)if(list[i].r===r&&list[i].s===s){msg.textContent='السورة دي بنفس القارئ موجودة في المفضلة أصلاً.';return}
+    var it={r:r,s:s,mb:0};
+    list.push(it); save(); render();
+    msg.textContent='اتضافت: سورة '+surName(s)+' — '+recName(r);
+    fetch('https://api.quran.com/api/v4/chapter_recitations/'+r+'/'+s).then(function(x){return x.json()}).then(function(j){
+      it.mb=Math.round(j.audio_file.file_size/1048576); save(); render();
+    }).catch(function(){});
+  };
+  render();
 })();
 </script>
 </body>
