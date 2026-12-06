@@ -1417,6 +1417,7 @@ if(document.readyState!=='loading')sInitSurahs();else document.addEventListener(
     if(vh) vh.style.display=(i===1)?'none':'';
     var tw=document.getElementById('todayWird');
     if(tw && i===1) tw.style.display='none';
+    [].slice.call(document.querySelectorAll('.hero,#sCard')).forEach(function(e){ e.style.display=(i===1)?'none':''; });
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(apply,0);setTimeout(apply,120);setTimeout(apply,400);});});
   apply(); setTimeout(apply,600); setTimeout(apply,1500);
