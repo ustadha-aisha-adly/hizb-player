@@ -93,6 +93,7 @@ tr.sel td.day{text-decoration:underline}
 .stimer.done{border-color:var(--gold);background:#fffdf4;color:var(--gold);box-shadow:0 3px 0 #f0e2b8}
 .stimer.done .stv{font-size:26px}
 .stimer.pause{border-style:dashed}
+.stcnt{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#8a6d00;background:#fffdf4;border:2px solid var(--gold);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
 .addtm{width:44px;height:44px;border-radius:50%;border:2px dashed var(--pink);background:#fff;color:#a3164f;font-family:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .off{margin:6px 0 0}
 .orow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #f3ece0;border-radius:14px;padding:8px 10px;margin:6px 0;font-size:14px}
@@ -159,7 +160,7 @@ var CACHE='awradi-media-v1';
 var SELFDUR=10*60*1000;
 var PLAN=null, VIEW=null, TODAY=null, S=null;
 var REPS=[1,2,3,4,5,6,7,8,10,15,20];
-var SPEEDS=[0.75,1,1.25,1.5,1.75,2];
+var SPEEDS=[0.75,1,1.25,1.5,1.75,2,3];
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
 function dayKey(){return DAYKEYS[new Date().getDay()]}
 function loadS(){
@@ -168,6 +169,7 @@ function loadS(){
   if(!j||j.date!==todayStr())j={date:todayStr(),days:{},opts:{}};
   if(!j.days)j.days={};
   if(!j.opts)j.opts={};
+  if(typeof j.selfdone!=='number')j.selfdone=0;
   S=j;
 }
 function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -237,19 +239,28 @@ function versesFor(d,k){
   return Promise.all(list).then(function(arr){var out=[];arr.forEach(function(x){out=out.concat(x)});return out});
 }
 var AU=null, Q=[], QI=0, PLAYING=false, PASS=1, REPSN=1, SPD=1;
-function audio(){
-  if(!AU){AU=new Audio();AU.preload='auto';AU.onended=function(){QI++;playNext()};AU.onerror=function(){
-    var v=Q[QI];
-    if(v&&!v.__fb){v.__fb=1;AU.src=aurlFb(v.verse_key);AU.play().catch(function(){QI++;playNext()});return}
-    QI++;playNext();
-  }}
-  return AU;
+var APOOL={}, APN=0;
+function audio(){if(!AU)AU=new Audio();return AU}
+function poolA(vk){
+  var u=aurl(vk), a=APOOL[vk];
+  if(!a){
+    a=new Audio();a.preload='auto';a.src=u;a.__u=u;
+    APOOL[vk]=a;APN++;
+    if(APN>12){for(var k in APOOL){if(k!==vk&&APOOL[k]!==AU&&APOOL[k]!==a){try{APOOL[k].pause()}catch(e){};delete APOOL[k];APN--;break}}}
+  }
+  return a;
+}
+function prefetchV(v){if(v&&v.verse_key)try{poolA(v.verse_key)}catch(e){}}
+function prefetchNext(){
+  if(Q[QI+1])prefetchV(Q[QI+1]);
+  if(Q[QI+2])prefetchV(Q[QI+2]);
+  if(PASS<REPSN&&QI===Q.length-1&&Q[0])prefetchV(Q[0]);
 }
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 function juzOf(vk){var q=vk.split(':'),sr=+q[0],ay=+q[1],j=1,i;for(i=0;i<JUZ.length;i++){if(JUZ[i][0]<sr||(JUZ[i][0]===sr&&JUZ[i][1]<=ay))j=i+1;else break}return j}
-function aurl(vk){var q=vk.split(':');return IA+'/'+p2(juzOf(vk))+'.zip/'+p3(q[0])+p3(q[1])+'.mp3'}
-function aurlFb(vk){var q=vk.split(':');return 'https://everyayah.com/data/Husary_64kbps/'+p3(q[0])+p3(q[1])+'.mp3'}
+function aurlFb(vk){var q=vk.split(':');return IA+'/'+p2(juzOf(vk))+'.zip/'+p3(q[0])+p3(q[1])+'.mp3'}
+function aurl(vk){var q=vk.split(':');return 'https://everyayah.com/data/Husary_64kbps/'+p3(q[0])+p3(q[1])+'.mp3'}
 function cacheOK(){return (typeof caches!=='undefined')&&(typeof fetch!=='undefined')}
 function mb(b){return (Math.round(b/104857.6)/10).toFixed(1)+' ميجا'}
 function dlMap(){try{return JSON.parse(localStorage.getItem('awradi.dl')||'{}')}catch(e){return {}}}
@@ -330,7 +341,7 @@ function selfToggle(n){
   var st=ds(VIEW),k='s'+n,cur=st[k]||{};
   if(cur.state==='run'&&(cur.end||0)>Date.now())st[k]={state:'pause',left:cur.end-Date.now()};
   else if(cur.state==='pause'&&cur.left>0)st[k]={state:'run',end:Date.now()+cur.left};
-  else st[k]={state:'run',end:Date.now()+SELFDUR};
+  else st[k]={state:'run',end:Date.now()+SELFDUR,cnt:0};
   saveS();renderCells();tick();
 }
 function showBar(t){document.getElementById('abarT').textContent=t;document.getElementById('abar').classList.add('on')}
@@ -345,14 +356,22 @@ function playNext(){
   var tag='▶ آية '+ar(+v.verse_key.split(':')[1])+' — '+ar(QI+1)+' من '+ar(Q.length);
   if(REPSN>1)tag+=' · مرة '+ar(PASS)+' من '+ar(REPSN);
   showBar(tag);
-  var a=audio();
-  a.defaultPlaybackRate=SPD;
-  a.playbackRate=SPD;
   srcFor(v.verse_key).then(function(src){
     if(!PLAYING||Q[QI]!==v)return;
-    a.src=src;
+    var a;
+    if(src===aurl(v.verse_key)){a=poolA(v.verse_key)}
+    else{a=new Audio();a.preload='auto';a.src=src}
+    if(AU&&AU!==a){try{AU.pause()}catch(e){}}
+    AU=a;
+    a.defaultPlaybackRate=SPD;
     a.playbackRate=SPD;
+    a.onended=function(){QI++;playNext()};
+    a.onerror=function(){
+      if(!v.__fb){v.__fb=1;a.src=aurlFb(v.verse_key);a.play().catch(function(){QI++;playNext()});return}
+      QI++;playNext();
+    };
     a.play().catch(function(){});
+    prefetchNext();
   });
 }
 function playVerses(list,label,rep,sp){
@@ -427,10 +446,15 @@ function tick(){
     var ss=selfState(n);
     if(ss&&!ss.done&&ss.paused){v.textContent=fmt(ss.left);b.classList.add('pause');b.classList.remove('on','done')}
     else if(ss&&!ss.done){v.textContent=fmt(ss.left);b.classList.add('on');b.classList.remove('done','pause')}
-    else if(ss&&ss.done){v.textContent='✓';b.classList.add('done');b.classList.remove('on','pause')}
+    else if(ss&&ss.done){v.textContent='✓';b.classList.add('done');b.classList.remove('on','pause');
+      var raw=ds(VIEW)['s'+n];
+      if(raw&&!raw.cnt){raw.cnt=1;S.selfdone=(S.selfdone||0)+1;saveS()}
+    }
     else{v.textContent=fmt(SELFDUR);b.classList.remove('on');b.classList.remove('done');b.classList.remove('pause')}
   })(q)}
   })();
+  var bc=document.getElementById('stCnt');
+  if(bc)bc.textContent='✓ '+String(S.selfdone||0);
   var nm=(PLAN&&PLAN.days[VIEW])?PLAN.days[VIEW].name:'';
   document.title=(nearest!==null)?('⏱ '+fmt(nearest)+' · أوراد '+nm):('أوراد '+nm);
 }
@@ -512,6 +536,7 @@ function renderCells(){
         var sz=(n<=3?86:(n===4?72:64)),fs=(n<=3?18:(n===4?16:14));
         for(q=1;q<=n;q++)out+='<button class="stimer" id="st'+q+'" type="button" data-n="'+q+'" style="width:'+sz+'px;height:'+sz+'px"><span class="stv" id="stv'+q+'" style="font-size:'+fs+'px">'+fmt(SELFDUR)+'</span></button>';
         if(n<5)out+='<button class="addtm" id="addTm" type="button" aria-label="+">+</button>';
+        out+='<span class="stcnt" id="stCnt">✓ '+String(S.selfdone||0)+'</span>';
         return out;
       })()+
      '</div>'+
