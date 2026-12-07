@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="20261207b">
+<meta name="build" content="20261207d">
 <style>
 #updtop{display:none;background:#fff;color:#0f7a67;border:0;border-radius:999px;font-family:inherit;font-weight:900;font-size:12px;padding:7px 10px;cursor:pointer;white-space:nowrap;animation:updp 1.6s infinite}
 #updtop.on{display:inline-block}
@@ -123,7 +123,13 @@ td.ck.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
 .mini.dl.on{background:#0f7a67;color:#fff;border-color:#0f7a67}
 .mini:disabled{opacity:.35}
 .mini.dim{opacity:.3}
-.foot{color:var(--soft);font-size:12px;text-align:center;line-height:1.8;margin:14px 0 0}
+.foot{color:var(--soft);font-size:12px;text-align:center;line-height:1.8;margin:14px 0 0}#inst{display:flex;align-items:center;gap:8px;background:#fffdf4;border:2px solid var(--gold);border-radius:14px;padding:8px 10px;margin:10px 0 0}
+#inst[hidden]{display:none}
+#inst .itxt{flex:1;font-size:12.5px;font-weight:800;color:#6b5320;line-height:1.5}
+#inst .ibtn{background:#0f7a67;color:#fff;border:0;border-radius:12px;font-family:inherit;font-weight:900;font-size:13px;padding:9px 14px;min-height:40px;white-space:nowrap;flex:0 0 auto}
+#inst .ix{background:transparent;border:0;color:#9c8b6a;font-family:inherit;font-size:18px;font-weight:900;padding:0;min-width:26px;min-height:40px;flex:0 0 auto}
+#inst .iico{font-size:20px;flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -135,6 +141,11 @@ td.ck.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
   <div class="d" id="todayDate"></div>
 </div>
 <div class="wrap">
+  <div id="inst" hidden>
+    <span class="itxt">ثبّتي التطبيق على الشاشة الرئيسية — يفتح بضغطة ومن غير نت</span>
+    <button class="ibtn" id="instBtn" type="button">تثبيت</button>
+    <button class="ix" id="instX" type="button" aria-label="إخفاء">×</button>
+  </div>
   <div class="todaybar" id="todaybar" hidden><button id="backToday" type="button">↩ ارجعي للنهاردة</button></div>
   <button class="start" id="startBtn">▶ ابداي الورد</button>
   <div class="intent" id="intent" hidden><b>لا حول ولا قوة إلا بالله</b><small>استعيني بالله وابدئي، ١٥ دقيقة بس وبعدها نسألك.</small></div>
@@ -731,6 +742,34 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)tick
   }
   setTimeout(check,8000); setInterval(check,60000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() });
+})();
+</script>
+<script>
+/* تثبيت التطبيق على الموبايل */
+(function(){
+  var box=document.getElementById('inst'), btn=document.getElementById('instBtn'), x=document.getElementById('instX');
+  if(!box||!btn) return;
+  function hide(){ box.hidden=true }
+  function show(){ box.hidden=false }
+  var standalone=false;
+  try{ standalone = (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true }catch(e){}
+  var done=false, dismissed=false;
+  try{ done=localStorage.getItem('inst.done')==='1'; dismissed=localStorage.getItem('inst.hide')===String(new Date().toDateString()) }catch(e){}
+  if(standalone||done||dismissed) return;
+  var ev=null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ev=e; show() });
+  window.addEventListener('appinstalled', function(){ try{ localStorage.setItem('inst.done','1') }catch(e){} hide() });
+  setTimeout(function(){ if(!ev) show() }, 2500);
+  btn.onclick=function(){
+    if(ev){ try{ ev.prompt() }catch(e){} ev=null; hide(); return }
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    box.querySelector('.itxt').textContent = ios
+      ? 'في سفاري: زر المشاركة \u2b06 ثم «إضافة إلى الشاشة الرئيسية»'
+      : 'من قائمة المتصفح \u22ee اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»';
+    btn.textContent='تم';
+    btn.onclick=null;
+  };
+  x.onclick=function(){ try{ localStorage.setItem('inst.hide', String(new Date().toDateString())) }catch(e){} hide() };
 })();
 </script>
 </body>
