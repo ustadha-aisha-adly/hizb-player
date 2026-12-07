@@ -76,6 +76,7 @@ var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62
 var BASE='https://quran.islam-db.com/public/data/pages/quranpages_1024/images/page';
 var ALT='https://www.mp3quran.net/api/quran_pages_arabic/';
 var SVGB='https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/';
+var PGB='media/pages/p';
 var HUS='https://everyayah.com/data/Husary_128kbps/';
 var ALI='https://everyayah.com/data/Ali_Jaber_64kbps/';
 var CURBASE=ALI;
@@ -104,13 +105,13 @@ function p2(n){return (n<10?'0':'')+n}
 function renderPages(a,b,label,sub){
   var i,out='';
   for(i=a;i<=b;i++){
-    out+='<div class="pg" data-p="'+i+'"><img loading="lazy" src="'+BASE+pad(i)+'.png" data-p="'+i+'" alt="صفحة '+i+'">'+
+    out+='<div class="pg" data-p="'+i+'"><img loading="lazy" src="'+PGB+pad(i)+'.webp" data-p="'+i+'" alt="صفحة '+i+'">'+
          '<div class="cap">صفحة '+ar(i)+'</div></div>';
   }
   doc.innerHTML=out;
   var imgs=doc.getElementsByTagName('img'),k;
   for(k=0;k<imgs.length;k++){
-    imgs[k].onerror=function(){var p=this.getAttribute('data-p');this.onerror=null;this.src=ALT+p+'.png'};
+    imgs[k].onerror=function(){var p=this.getAttribute('data-p');this.onerror=function(){this.onerror=null;this.src=ALT+p+'.png'};this.src=SVGB+p+'.svg'};
   }
   title(label,sub);
   document.getElementById('pr').onclick=function(){
@@ -122,13 +123,13 @@ function renderPages(a,b,label,sub){
 function renderSvgPages(a,b,label,sub){
   var i,out='';
   for(i=a;i<=b;i++){
-    out+='<div class="pg" data-p="'+i+'"><img loading="eager" src="'+SVGB+i+'.svg" data-p="'+i+'" alt="صفحة '+i+'">'+
+    out+='<div class="pg" data-p="'+i+'"><img loading="eager" src="'+PGB+pad(i)+'.webp" data-p="'+i+'" alt="صفحة '+i+'">'+
          '<div class="cap">صفحة '+ar(i)+'</div></div>';
   }
   doc.innerHTML=out;
   var imgs=doc.getElementsByTagName('img'),k;
   for(k=0;k<imgs.length;k++){
-    imgs[k].onerror=function(){var p=this.getAttribute('data-p');this.onerror=null;this.src=BASE+pad(p)+'.png'};
+    imgs[k].onerror=function(){var p=this.getAttribute('data-p');this.onerror=function(){this.onerror=null;this.src=ALT+p+'.png'};this.src=SVGB+p+'.svg'};
   }
   title(label,sub);
   document.getElementById('pr').onclick=function(){
