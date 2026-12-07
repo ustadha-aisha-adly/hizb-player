@@ -1,0 +1,36 @@
+name: build-pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/pages-request.txt'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin webp imagemagick
+      - name: build pages
+        run: python3 .github/pages_build.py
+      - name: commit pages
+        if: always()
+        run: |
+          git config user.name 'pages-bot'
+          git config user.email 'pages-bot@users.noreply.github.com'
+          mkdir -p media/pages
+          git add -A media/pages
+          if git diff --cached --quiet; then
+            echo 'nothing new to commit'
+          else
+            git commit -m 'pages: 850px 16-color lossless webp mushaf pages'
+            git push origin HEAD:main || (git pull --rebase -q && git push origin HEAD:main)
+          fi
