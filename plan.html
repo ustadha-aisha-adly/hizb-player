@@ -101,6 +101,11 @@ tr.sel td.day{text-decoration:underline}
 .orow .oic button:disabled{opacity:.35}
 .orow.tot{border-style:dashed;border-color:var(--gold);background:#fffdf6}
 .ostore{color:var(--soft);font-size:12px;text-align:center;margin:6px 0 0}
+.tk{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:2px solid #ecdfc4;background:#fff;color:#b9ad96;font-size:17px;font-family:inherit;font-weight:800;cursor:pointer;padding:0;line-height:1;margin-inline-start:auto}
+.tk.on{background:#eafaf6;border-color:var(--teal);color:#0f7a67}
+td.ck{cursor:pointer}
+td.ck .dot{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #e2d6bd;margin-inline-start:5px;vertical-align:middle;font-size:12px;line-height:16px;color:transparent;text-align:center}
+td.ck.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
 .foot{color:var(--soft);font-size:12px;text-align:center;line-height:1.8;margin:14px 0 0}
 </style>
 </head>
@@ -116,8 +121,6 @@ tr.sel td.day{text-decoration:underline}
   <button class="start" id="startBtn">▶ ابداي الورد</button>
   <div class="intent" id="intent" hidden><b>لا حول ولا قوة إلا بالله</b><small>استعيني بالله وابدئي، ١٥ دقيقة بس وبعدها نسألك.</small></div>
   <div id="dayArea"></div>
-  <div class="sec">السجل — <span id="logDay">النهاردة</span></div>
-  <div class="log" id="logArea"></div>
   <div class="sec">خطة الأسبوع</div>
   <div class="week" id="weekArea"></div>
   <div class="sec">تنزيل أوفلاين — <span style="font-size:12px;font-weight:400">لكل يوم</span></div>
@@ -341,9 +344,9 @@ function cellState(id){
   }
   return {state:c.state||'idle'};
 }
-function startCell(id){ds(VIEW).cells[id]={start:Date.now(),dur:DUR,state:'run'};saveS();renderCells();renderLog();tick()}
-function stopCell(id){ds(VIEW).cells[id]={state:'idle'};saveS();renderCells();renderLog();tick()}
-function finishCell(id,ok){var st=ds(VIEW);st.log[id]=ok?'done':'pending';st.cells[id]={state:'idle'};saveS();renderCells();renderLog();tick()}
+function startCell(id){ds(VIEW).cells[id]={start:Date.now(),dur:DUR,state:'run'};saveS();renderCells();renderWeek();tick()}
+function stopCell(id){ds(VIEW).cells[id]={state:'idle'};saveS();renderCells();renderWeek();tick()}
+function finishCell(id,ok){var st=ds(VIEW);st.log[id]=ok?'done':'pending';st.cells[id]={state:'idle'};saveS();renderCells();renderWeek();tick()}
 function fmt(ms){
   if(ms<0)ms=0;
   var t=Math.round(ms/1000),m=Math.floor(t/60),s=t%60;
@@ -419,7 +422,6 @@ function renderHeader(){
   var p=document.getElementById('prevD'),n=document.getElementById('nextD');
   p.disabled=(i<=0);
   n.disabled=(i<0||i>=NAV.length-1);
-  document.getElementById('logDay').textContent=(VIEW===TODAY)?'النهاردة':('يوم '+(d.name||''));
 }
 function renderCells(){
   var d=PLAN.days[VIEW];
@@ -437,7 +439,8 @@ function renderCells(){
     if(st.state==='run')cls+=' run';
     if(ds(VIEW).log[k]==='done')cls+=' done';
     h+='<div class="'+cls+'" id="wc-'+k+'">'+
-       '<div class="wtop"><span class="num">'+ar(idx+1)+'</span><span class="wname">'+c[1]+'</span></div>'+
+       '<div class="wtop"><span class="num">'+ar(idx+1)+'</span><span class="wname">'+c[1]+'</span>'+
+         '<button class="tk'+((ds(VIEW).log[k]==='done')?' on':'')+'" data-a="tick" data-k="'+k+'" type="button" aria-label="تم">✓</button></div>'+
        '<div class="wval">'+cellVal(d,k)+'</div>'+
        '<div class="ic">'+
          '<button class="p" data-a="play" data-k="'+k+'" title="تشغيل">▶</button>'+
@@ -468,27 +471,14 @@ function renderCells(){
     if(rp)rp.onchange=function(){o.rep=+rp.value;saveS()};
     if(sp)sp.onchange=function(){o.sp=+sp.value;SPD=o.sp;saveS();if(AU)AU.playbackRate=SPD};
   });
+  var tks=host.querySelectorAll('button.tk');
+  for(var ti=0;ti<tks.length;ti++){(function(b){
+    b.onclick=function(ev){ev.stopPropagation();toggleDone(VIEW,b.getAttribute('data-k'))};
+  })(tks[ti])}
   var i,btns=host.querySelectorAll('.ic button');
   for(i=0;i<btns.length;i++){(function(b){
     b.onclick=function(){act(b.getAttribute('data-a'),b.getAttribute('data-k'))};
   })(btns[i])}
-}
-function renderLog(){
-  var d=PLAN.days[VIEW],h='',done=0,tot=0;
-  if(d&&!d.special){
-    CELLS.forEach(function(c){
-      var k=c[0],st=ds(VIEW).log[k]||'';
-      tot++;
-      if(st==='done')done++;
-      var cls=(st==='done')?'done':(st==='pending'?'pend':'idle');
-      var txt=(st==='done')?'خلصتِ':(st==='pending'?'لسه':'—');
-      h+='<div class="lrow"><span class="ln">'+c[1]+'</span><span class="st '+cls+'">'+txt+'</span></div>';
-    });
-    h+='<div class="lrow"><span class="ln">المجموع</span><span class="st idle">'+ar(done)+' من '+ar(tot)+'</span></div>';
-  }else{
-    h='<div class="lrow"><span class="ln">مفيش ورد في اليوم ده</span></div>';
-  }
-  document.getElementById('logArea').innerHTML=h;
 }
 function renderWeek(){
   var h='<table><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th><th>السماع</th></tr></thead><tbody>';
@@ -500,7 +490,10 @@ function renderWeek(){
     if(d.special){
       h+='<td colspan="4" class="sp">'+((d.special==='همة')?'يوم الهمة 🌿':'أجازة 🌸')+'</td>';
     }else{
-      h+='<td>'+cellVal(d,'hifz')+'</td><td>'+cellVal(d,'qareeb')+'</td><td>'+cellVal(d,'baaeed')+'</td><td style="font-size:12px">'+cellVal(d,'sama')+'</td>';
+      h+='<td class="ck'+(ds(k).log.hifz==='done'?' done':'')+'" data-k="'+k+'" data-c="hifz">'+cellVal(d,'hifz')+'<span class="dot">✓</span></td>'+
+         '<td class="ck'+(ds(k).log.qareeb==='done'?' done':'')+'" data-k="'+k+'" data-c="qareeb">'+cellVal(d,'qareeb')+'<span class="dot">✓</span></td>'+
+         '<td class="ck'+(ds(k).log.baaeed==='done'?' done':'')+'" data-k="'+k+'" data-c="baaeed">'+cellVal(d,'baaeed')+'<span class="dot">✓</span></td>'+
+         '<td class="ck'+(ds(k).log.sama==='done'?' done':'')+'" data-k="'+k+'" data-c="sama" style="font-size:12px">'+cellVal(d,'sama')+'<span class="dot">✓</span></td>';
     }
     h+='</tr>';
   });
@@ -511,6 +504,10 @@ function renderWeek(){
   for(var i=0;i<rows.length;i++){(function(r){
     r.onclick=function(){setView(r.getAttribute('data-k'))};
   })(rows[i])}
+  var tds=host.querySelectorAll('td.ck');
+  for(var j=0;j<tds.length;j++){(function(t){
+    t.onclick=function(ev){ev.stopPropagation();toggleDone(t.getAttribute('data-k'),t.getAttribute('data-c'))};
+  })(tds[j])}
 }
 function renderOff(){
   var host=document.getElementById('offArea');
@@ -545,7 +542,7 @@ function renderOff(){
     }).catch(function(){if(ostore)ostore.textContent='المتصفح مش بيقول حجم التخزين'});
   }else if(ostore){ostore.textContent='المتصفح مش بيقول حجم التخزين'}
 }
-function renderAll(){renderHeader();renderCells();renderLog();renderWeek();renderOff();tick()}
+function renderAll(){renderHeader();renderCells();renderWeek();renderOff();tick()}
 function setView(k){
   if(!k||!PLAN.days[k])return;
   VIEW=k;
@@ -553,8 +550,14 @@ function setView(k){
   var da=document.getElementById('dayArea');
   if(da&&da.scrollIntoView)da.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
 }
+function toggleDone(dk,ck){
+  var st=ds(dk);
+  if(st.log[ck]==='done')delete st.log[ck]; else st.log[ck]='done';
+  saveS();renderCells();renderWeek();tick();
+}
 function act(a,k){
   var d=PLAN.days[VIEW];
+  if(a==='tick'){toggleDone(VIEW,k);return}
   if(a==='timer'){
     if(cellState(k).state==='run')stopCell(k);else startCell(k);
     return;
