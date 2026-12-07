@@ -85,11 +85,13 @@ tr.sel td.day{text-decoration:underline}
 .selfsec{margin:14px 0 0}
 .allbtn{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #0b5c4e}
 .allbtn:active{transform:translateY(1px)}
-.selfrow{display:flex;align-items:center;gap:8px;margin:10px 0 0}
-.sbtn{flex:1;min-height:48px;border:2px solid var(--teal);border-radius:14px;background:#fff;color:var(--teal2);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.sbtn.on{background:#eafaf6}
-.stim{font-size:18px;font-weight:800;color:var(--soft);min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
-.stim.on{color:var(--teal2)}
+.selfrow{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;margin:12px 0 0}
+.stimer{width:86px;height:86px;border-radius:50%;border:2px solid var(--pink);background:#fdf1f7;color:#a3164f;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 0 #f6dbe9}
+.stimer .stv{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.stimer.on{background:#a3164f;border-color:#a3164f;color:#fff;box-shadow:0 3px 0 #7d0f3b}
+.stimer.done{border-color:var(--gold);background:#fffdf4;color:var(--gold);box-shadow:0 3px 0 #f0e2b8}
+.stimer.done .stv{font-size:26px}
+.addtm{width:44px;height:44px;border-radius:50%;border:2px dashed var(--pink);background:#fff;color:#a3164f;font-family:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .off{margin:6px 0 0}
 .orow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #f3ece0;border-radius:14px;padding:8px 10px;margin:6px 0;font-size:14px}
 .orow .on2{flex:1;font-weight:800;color:var(--teal2)}
@@ -135,7 +137,7 @@ td.ck.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
 </div></div>
 <script>
 var AR='٠١٢٣٤٥٦٧٨٩';
-function ar(n){var s=''+n,o='',i;for(i=0;i<s.length;i++)o+=AR[+s.charAt(i)];return o}
+function ar(n){return ''+n}
 function p2(n){return (n<10?'0':'')+n}
 function p3(n){n=''+n;while(n.length<3)n='0'+n;return n}
 var NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
@@ -147,7 +149,7 @@ var DAYKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 var DUR=15*60*1000;
 var KEY='plan.v2';
 var CACHE='awradi-media-v1';
-var SELFDUR=15*60*1000;
+var SELFDUR=10*60*1000;
 var PLAN=null, VIEW=null, TODAY=null, S=null;
 var REPS=[1,2,3,4,5,6,7,8,10,15,20];
 var SPEEDS=[0.75,1,1.25,1.5,1.75,2];
@@ -173,7 +175,7 @@ function cellOpts(id){
   return S.opts[id];
 }
 function repOpts(cur){var h='',i;for(i=0;i<REPS.length;i++){h+='<option value="'+REPS[i]+'"'+(cur===REPS[i]?' selected':'')+'>'+ar(REPS[i])+'</option>'}return h}
-function spNum(v){var s=(''+v).replace('.','٫'),o='',i;for(i=0;i<s.length;i++){var ch=s.charAt(i);o+=(ch>='0'&&ch<='9')?AR[+ch]:ch}return o}
+function spNum(v){return ''+v}
 function spOpts(cur){var h='',i;for(i=0;i<SPEEDS.length;i++){var v=SPEEDS[i];h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+spNum(v)+'×</option>'}return h}
 function cellVal(d,k){
   if(k==='sama'){
@@ -234,7 +236,7 @@ function audio(){
 }
 function aurl(vk){var p=vk.split(':');return 'https://everyayah.com/data/Ali_Jaber_64kbps/'+p3(p[0])+p3(p[1])+'.mp3'}
 function cacheOK(){return (typeof caches!=='undefined')&&(typeof fetch!=='undefined')}
-function mb(b){return (Math.round(b/104857.6)/10).toString().replace('.','٫')+' ميجا'}
+function mb(b){return (Math.round(b/104857.6)/10).toFixed(1)+' ميجا'}
 function dlMap(){try{return JSON.parse(localStorage.getItem('awradi.dl')||'{}')}catch(e){return {}}}
 function dlSave(m){try{localStorage.setItem('awradi.dl',JSON.stringify(m))}catch(e){}}
 function srcFor(vk){
@@ -293,15 +295,28 @@ function delDay(k){
     return Promise.all((rec.urls||[]).map(function(u){return c.delete(u)}));
   }).catch(function(){});
 }
-function selfState(){
-  var s=ds(VIEW).self;
+function selfState(n){
+  var s=ds(VIEW)['s'+n];
   if(!s||!s.end)return null;
   var left=s.end-Date.now();
   if(left<=0)return {left:0,done:true};
   return {left:left,done:false};
 }
-function selfStart(){ds(VIEW).self={end:Date.now()+SELFDUR};saveS();renderCells();tick()}
-function selfStop(){ds(VIEW).self=null;saveS();renderCells();tick()}
+function selfCount(){
+  var st=ds(VIEW),n=st.tn||2;
+  return Math.max(1,Math.min(5,n));
+}
+function selfAdd(){
+  var st=ds(VIEW),n=st.tn||2;
+  if(n>=5)return;
+  st.tn=n+1;saveS();renderCells();tick();
+}
+function selfToggle(n){
+  var st=ds(VIEW),k='s'+n,cur=st[k];
+  if(cur&&cur.end&&cur.end>Date.now())st[k]=null;
+  else st[k]={end:Date.now()+SELFDUR};
+  saveS();renderCells();tick();
+}
 function showBar(t){document.getElementById('abarT').textContent=t;document.getElementById('abar').classList.add('on')}
 function hideBar(){document.getElementById('abar').classList.remove('on')}
 function playNext(){
@@ -372,13 +387,17 @@ function tick(){
       else{el.classList.remove('on')}
     }
   });
-  var stim=document.getElementById('selfTim');
-  if(stim){
-    var ss=selfState(), sbtn=document.getElementById('selfBtn');
-    if(ss&&!ss.done){stim.textContent=fmt(ss.left);stim.classList.add('on');if(sbtn){sbtn.textContent='⏸ وقفي السرد';sbtn.classList.add('on')}}
-    else if(ss&&ss.done){stim.textContent='خلصتِ ١٥ دقيقة 🌿';stim.classList.add('on');if(sbtn){sbtn.textContent='🎙 ابدئي سرد جديد';sbtn.classList.remove('on')}}
-    else{stim.textContent=fmt(SELFDUR);stim.classList.remove('on');if(sbtn){sbtn.textContent='🎙 السرد الذاتي · ١٥ دقيقة';sbtn.classList.remove('on')}}
-  }
+  (function(){
+  var N=selfCount(),q;
+  for(q=1;q<=N;q++){(function(n){
+    var b=document.getElementById('st'+n),v=document.getElementById('stv'+n);
+    if(!b||!v)return;
+    var ss=selfState(n);
+    if(ss&&!ss.done){v.textContent=fmt(ss.left);b.classList.add('on');b.classList.remove('done')}
+    else if(ss&&ss.done){v.textContent='✓';b.classList.add('done');b.classList.remove('on')}
+    else{v.textContent=fmt(SELFDUR);b.classList.remove('on');b.classList.remove('done')}
+  })(q)}
+  })();
   var nm=(PLAN&&PLAN.days[VIEW])?PLAN.days[VIEW].name:'';
   document.title=(nearest!==null)?('⏱ '+fmt(nearest)+' · أوراد '+nm):('أوراد '+nm);
 }
@@ -455,16 +474,24 @@ function renderCells(){
   h+='</div>';
   h+='<div class="selfsec">'+
      '<button class="allbtn" id="allBtn" type="button">▶ شغّل الورد كله ورا بعضه</button>'+
-     '<div class="selfrow">'+
-       '<button class="sbtn" id="selfBtn" type="button">🎙 السرد الذاتي · ١٥ دقيقة</button>'+
-       '<span class="stim" id="selfTim">'+fmt(SELFDUR)+'</span>'+
+     '<div class="selfrow">'+(function(){
+        var out='',n=selfCount(),q;
+        var sz=(n<=3?86:(n===4?72:64)),fs=(n<=3?18:(n===4?16:14));
+        for(q=1;q<=n;q++)out+='<button class="stimer" id="st'+q+'" type="button" data-n="'+q+'" style="width:'+sz+'px;height:'+sz+'px"><span class="stv" id="stv'+q+'" style="font-size:'+fs+'px">'+fmt(SELFDUR)+'</span></button>';
+        if(n<5)out+='<button class="addtm" id="addTm" type="button" aria-label="+">+</button>';
+        return out;
+      })()+
      '</div>'+
      '</div>';
   host.innerHTML=h;
   var ab=document.getElementById('allBtn');
   if(ab)ab.onclick=function(){allWird()};
-  var sb=document.getElementById('selfBtn');
-  if(sb)sb.onclick=function(){ if(selfState()&&!selfState().done) selfStop(); else selfStart(); };
+  (function(){
+    var n=selfCount(),q;
+    for(q=1;q<=n;q++){(function(m){var sb=document.getElementById('st'+m);if(sb)sb.onclick=function(){selfToggle(m)}})(q)}
+    var ad=document.getElementById('addTm');
+    if(ad)ad.onclick=function(){selfAdd()};
+  })();
   CELLS.forEach(function(c){
     var k=c[0],o=cellOpts(k);
     var rp=document.getElementById('rp-'+k),sp=document.getElementById('sp-'+k);
@@ -524,7 +551,7 @@ function renderOff(){
     else h+='<span class="oic"><button type="button" data-dl="'+k+'"'+(rec||prog?' disabled':'')+' aria-label="نزّلي ورد '+d.name+'">⬇</button><button type="button" data-del="'+k+'"'+(rec?'':' disabled')+' aria-label="امسحي ورد '+d.name+'">🗑</button></span>';
     h+='</div>';
   });
-  h+='<div class="orow tot"><span class="on2">المجموع المنزّل</span><span class="osz on">'+(total?mb(total):'٠ ميجا')+'</span></div>';
+  h+='<div class="orow tot"><span class="on2">المجموع المنزّل</span><span class="osz on">'+(total?mb(total):'0 ميجا')+'</span></div>';
   h+='<p class="ostore" id="ostore">…</p>';
   host.innerHTML=h;
   var bs=host.querySelectorAll('button[data-dl],button[data-del]');
