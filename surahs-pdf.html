@@ -222,7 +222,7 @@ var SPD=1,REP=1,PASSN=1;
 var ARD='٠١٢٣٤٥٦٧٨٩';
 function num2ar(v){var s=(''+v).replace('.','٫'),o='',i;for(i=0;i<s.length;i++){var ch=s.charAt(i);o+=(ch>='0'&&ch<='9')?ARD[+ch]:ch}return o}
 function fillSel(el,arr,cur){var h='',i;for(i=0;i<arr.length;i++){var v=arr[i];h+='<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+num2ar(v)+'</option>'}el.innerHTML=h}
-var SPDLIST=[0.75,1,1.25,1.5,1.75,2],REPLIST=[1,2,3,4,5,6,8,10];
+var SPDLIST=[0.75,1,1.25,1.5,1.75,2,3],REPLIST=[1,2,3,4,5,6,8,10];
 var selSp=document.getElementById('plSp'),selRp=document.getElementById('plRp');
 fillSel(selSp,SPDLIST,1);fillSel(selRp,REPLIST,1);
 selSp.onchange=function(){SPD=+selSp.value;if(au)au.playbackRate=SPD};
@@ -272,6 +272,7 @@ function playVerse(i){
   }).then(function(b){
     au.src=URL.createObjectURL(b);au.play().catch(function(){});
     plBtn.textContent='⏸';setState('now','آية '+ar(i+1)+' من '+ar(WQ.length)+' — بتشتغل من الجهاز');
+    prefetchAyah(WQ[WI+1]);
   }).catch(function(){setState('fail')});
 }
 if(!WIRD&&n&&PAGES[n]){
@@ -290,6 +291,16 @@ function ensureFull(){
       return caches.open(ACACHE).then(function(c){return c.put(AURLSTR,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':''+b.size}}))}).then(function(){AURL=URL.createObjectURL(b);ADL=false;setState('done')});
     });
   }).catch(function(){ADL=false;setState('fail')});
+}
+function prefetchAyah(k){
+  if(!k||k.indexOf('IDB:')===0)return;
+  var u=ayahUrl(k);
+  cacheGet(u).then(function(hit){
+    if(hit)return;
+    return fetchFull(u,null).then(function(b){
+      return caches.open(ACACHE).then(function(c){return c.put(u,new Response(b,{headers:{'Content-Type':'audio/mpeg','Content-Length':''+b.size}}))});
+    });
+  }).catch(function(){});
 }
 plBtn.onclick=function(){
   if(WIRD){if(au.paused){playVerse(WI)}else{au.pause();plBtn.textContent='▶'}return}
