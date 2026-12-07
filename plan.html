@@ -238,10 +238,18 @@ function versesFor(d,k){
 }
 var AU=null, Q=[], QI=0, PLAYING=false, PASS=1, REPSN=1, SPD=1;
 function audio(){
-  if(!AU){AU=new Audio();AU.preload='auto';AU.onended=function(){QI++;playNext()};AU.onerror=function(){QI++;playNext()}}
+  if(!AU){AU=new Audio();AU.preload='auto';AU.onended=function(){QI++;playNext()};AU.onerror=function(){
+    var v=Q[QI];
+    if(v&&!v.__fb){v.__fb=1;AU.src=aurlFb(v.verse_key);AU.play().catch(function(){QI++;playNext()});return}
+    QI++;playNext();
+  }}
   return AU;
 }
-function aurl(vk){var p=vk.split(':');return 'https://everyayah.com/data/Ali_Jaber_64kbps/'+p3(p[0])+p3(p[1])+'.mp3'}
+var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
+var JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+function juzOf(vk){var q=vk.split(':'),sr=+q[0],ay=+q[1],j=1,i;for(i=0;i<JUZ.length;i++){if(JUZ[i][0]<sr||(JUZ[i][0]===sr&&JUZ[i][1]<=ay))j=i+1;else break}return j}
+function aurl(vk){var q=vk.split(':');return IA+'/'+p2(juzOf(vk))+'.zip/'+p3(q[0])+p3(q[1])+'.mp3'}
+function aurlFb(vk){var q=vk.split(':');return 'https://everyayah.com/data/Husary_64kbps/'+p3(q[0])+p3(q[1])+'.mp3'}
 function cacheOK(){return (typeof caches!=='undefined')&&(typeof fetch!=='undefined')}
 function mb(b){return (Math.round(b/104857.6)/10).toFixed(1)+' ميجا'}
 function dlMap(){try{return JSON.parse(localStorage.getItem('awradi.dl')||'{}')}catch(e){return {}}}
