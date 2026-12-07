@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="build" content="20261207a">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أورادي</title>
@@ -703,6 +704,35 @@ function boot(){
 }
 boot();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+</script>
+
+<style>
+#updv{position:fixed;inset-inline:0;bottom:0;z-index:99;display:none;justify-content:center;padding:8px}
+#updv.on{display:flex}
+#updv button{background:#2db39a;color:#fff;font-size:16px;font-weight:900;border:0;border-radius:16px;padding:14px 22px;box-shadow:0 8px 22px rgba(0,0,0,.25);max-width:94vw;font-family:inherit;cursor:pointer}
+</style>
+<div id="updv"><button id="updvbtn" type="button">فيه تحديث جديد — اضغطي للتحديث</button></div>
+<script>
+(function(){
+  var mb=document.querySelector('meta[name="build"]'), MY=mb?mb.content:'';
+  var box=document.getElementById('updv'), btn=document.getElementById('updvbtn');
+  if(!MY||!box||!btn) return;
+  btn.onclick=function(){
+    box.classList.remove('on');
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){ navigator.serviceWorker.getRegistration().then(function(r){ try{ r&&r.update() }catch(e){} }) } }catch(e){}
+    location.reload();
+  };
+  var busy=false;
+  function check(){
+    if(busy||box.classList.contains('on')) return; busy=true;
+    fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      busy=false;
+      if(j&&j.build&&String(j.build)!==String(MY)) box.classList.add('on');
+    }).catch(function(){ busy=false });
+  }
+  setTimeout(check,8000); setInterval(check,60000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() });
+})();
 </script>
 </body>
 </html>
