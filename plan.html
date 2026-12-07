@@ -82,6 +82,25 @@ tr.sel td.day{text-decoration:underline}
 .box button{min-height:56px;border:0;border-radius:14px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .box .yes{background:var(--teal);color:#fff}
 .box .no{background:#fdf1f7;color:#a3164f;border:2px solid var(--pink)}
+.selfsec{margin:14px 0 0}
+.allbtn{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #0b5c4e}
+.allbtn:active{transform:translateY(1px)}
+.selfrow{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+.sbtn{flex:1;min-height:48px;border:2px solid var(--teal);border-radius:14px;background:#fff;color:var(--teal2);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.sbtn.on{background:#eafaf6}
+.stim{font-size:18px;font-weight:800;color:var(--soft);min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.stim.on{color:var(--teal2)}
+.off{margin:6px 0 0}
+.orow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #f3ece0;border-radius:14px;padding:8px 10px;margin:6px 0;font-size:14px}
+.orow .on2{flex:1;font-weight:800;color:var(--teal2)}
+.orow .osz{color:var(--soft);font-size:13px}
+.orow .osz.on{color:var(--teal2);font-weight:700}
+.orow .oic{display:flex;gap:6px}
+.orow .oic button{min-width:40px;min-height:38px;border:1.5px solid var(--pink);background:#fdf1f7;color:#a3164f;border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer}
+.orow .oic button[data-dl]{border-color:var(--teal);background:#eafaf6;color:var(--teal2)}
+.orow .oic button:disabled{opacity:.35}
+.orow.tot{border-style:dashed;border-color:var(--gold);background:#fffdf6}
+.ostore{color:var(--soft);font-size:12px;text-align:center;margin:6px 0 0}
 .foot{color:var(--soft);font-size:12px;text-align:center;line-height:1.8;margin:14px 0 0}
 </style>
 </head>
@@ -101,6 +120,8 @@ tr.sel td.day{text-decoration:underline}
   <div class="log" id="logArea"></div>
   <div class="sec">خطة الأسبوع</div>
   <div class="week" id="weekArea"></div>
+  <div class="sec">تنزيل أوفلاين — <span style="font-size:12px;font-weight:400">لكل يوم</span></div>
+  <div class="off" id="offArea"></div>
   <p class="foot">كل الأرقام دي في ملف <b>plan.json</b> — تتعدل كل أسبوع من غير ما نلمس الكود.</p>
 </div>
 <div class="bar" id="abar"><span class="bt" id="abarT">…</span><button id="abarStop">✕ وقفي</button></div>
@@ -122,6 +143,8 @@ var NAV=['sat','sun','mon','tue','wed'];
 var DAYKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 var DUR=15*60*1000;
 var KEY='plan.v2';
+var CACHE='awradi-media-v1';
+var SELFDUR=15*60*1000;
 var PLAN=null, VIEW=null, TODAY=null, S=null;
 var REPS=[1,2,3,4,5,6,7,8,10,15,20];
 var SPEEDS=[0.75,1,1.25,1.5,1.75,2];
@@ -207,6 +230,75 @@ function audio(){
   return AU;
 }
 function aurl(vk){var p=vk.split(':');return 'https://everyayah.com/data/Ali_Jaber_64kbps/'+p3(p[0])+p3(p[1])+'.mp3'}
+function cacheOK(){return (typeof caches!=='undefined')&&(typeof fetch!=='undefined')}
+function mb(b){return (Math.round(b/104857.6)/10).toString().replace('.','٫')+' ميجا'}
+function dlMap(){try{return JSON.parse(localStorage.getItem('awradi.dl')||'{}')}catch(e){return {}}}
+function dlSave(m){try{localStorage.setItem('awradi.dl',JSON.stringify(m))}catch(e){}}
+function srcFor(vk){
+  var u=aurl(vk);
+  if(!cacheOK())return Promise.resolve(u);
+  return caches.open(CACHE).then(function(c){return c.match(u)}).then(function(r){
+    if(!r)return u;
+    return r.blob().then(function(b){return URL.createObjectURL(b)});
+  }).catch(function(){return u});
+}
+function dayKeys(d){
+  var out=[],seen={},ps=[];
+  CELLS.forEach(function(c){
+    ps.push(versesFor(d,c[0]).then(function(v){
+      v.forEach(function(x){var k=x.verse_key;if(!seen[k]){seen[k]=1;out.push(k)}});
+    }).catch(function(){}));
+  });
+  return Promise.all(ps).then(function(){return out});
+}
+var DLP={};
+function dlDay(k){
+  var d=PLAN.days[k];
+  if(!d||d.special){alert('مفيش ورد في اليوم ده');return}
+  if(!cacheOK()){alert('المتصفح ده مش بيدعم التنزيل أوفلاين');return}
+  if(DLP[k])return;
+  DLP[k]={i:0,n:0};renderOff();
+  dayKeys(d).then(function(keys){
+    if(!keys.length){DLP[k]=0;renderOff();alert('مفيش آيات للتنزيل في اليوم ده');return}
+    var i=0,bytes=0,urls=[];
+    DLP[k]={i:0,n:keys.length};renderOff();
+    function next(){
+      if(i>=keys.length){
+        var m=dlMap();m[k]={n:keys.length,bytes:bytes,urls:urls};dlSave(m);
+        DLP[k]=0;renderOff();return;
+      }
+      var u=aurl(keys[i++]);
+      fetch(u,{mode:'cors'}).then(function(r){
+        if(!r.ok)throw new Error('http');
+        return caches.open(CACHE).then(function(c){
+          return c.put(u,r.clone()).then(function(){return r.blob()});
+        });
+      }).then(function(b){bytes+=b.size;urls.push(u)})
+        .catch(function(){})
+        .then(function(){DLP[k].i=i;renderOff();next()});
+    }
+    next();
+  }).catch(function(){DLP[k]=0;renderOff();alert('تعذّر تجهيز الآيات، جرّبي تاني')});
+}
+function delDay(k){
+  var rec=dlMap()[k];
+  if(!rec)return;
+  if(!confirm('أمسح ورد '+(PLAN.days[k]||{}).name+' من الأوفلاين؟'))return;
+  var m=dlMap();delete m[k];dlSave(m);renderOff();
+  if(!cacheOK())return;
+  caches.open(CACHE).then(function(c){
+    return Promise.all((rec.urls||[]).map(function(u){return c.delete(u)}));
+  }).catch(function(){});
+}
+function selfState(){
+  var s=ds(VIEW).self;
+  if(!s||!s.end)return null;
+  var left=s.end-Date.now();
+  if(left<=0)return {left:0,done:true};
+  return {left:left,done:false};
+}
+function selfStart(){ds(VIEW).self={end:Date.now()+SELFDUR};saveS();renderCells();tick()}
+function selfStop(){ds(VIEW).self=null;saveS();renderCells();tick()}
 function showBar(t){document.getElementById('abarT').textContent=t;document.getElementById('abar').classList.add('on')}
 function hideBar(){document.getElementById('abar').classList.remove('on')}
 function playNext(){
@@ -222,9 +314,12 @@ function playNext(){
   var a=audio();
   a.defaultPlaybackRate=SPD;
   a.playbackRate=SPD;
-  a.src=aurl(v.verse_key);
-  a.playbackRate=SPD;
-  a.play().catch(function(){});
+  srcFor(v.verse_key).then(function(src){
+    if(!PLAYING||Q[QI]!==v)return;
+    a.src=src;
+    a.playbackRate=SPD;
+    a.play().catch(function(){});
+  });
 }
 function playVerses(list,label,rep,sp){
   if(!list||!list.length){alert('مفيش آيات للخانة دي');return}
@@ -274,6 +369,13 @@ function tick(){
       else{el.classList.remove('on')}
     }
   });
+  var stim=document.getElementById('selfTim');
+  if(stim){
+    var ss=selfState(), sbtn=document.getElementById('selfBtn');
+    if(ss&&!ss.done){stim.textContent=fmt(ss.left);stim.classList.add('on');if(sbtn){sbtn.textContent='⏸ وقفي السرد';sbtn.classList.add('on')}}
+    else if(ss&&ss.done){stim.textContent='خلصتِ ١٥ دقيقة 🌿';stim.classList.add('on');if(sbtn){sbtn.textContent='🎙 ابدئي سرد جديد';sbtn.classList.remove('on')}}
+    else{stim.textContent=fmt(SELFDUR);stim.classList.remove('on');if(sbtn){sbtn.textContent='🎙 السرد الذاتي · ١٥ دقيقة';sbtn.classList.remove('on')}}
+  }
   var nm=(PLAN&&PLAN.days[VIEW])?PLAN.days[VIEW].name:'';
   document.title=(nearest!==null)?('⏱ '+fmt(nearest)+' · أوراد '+nm):('أوراد '+nm);
 }
@@ -297,6 +399,16 @@ document.getElementById('noBtn').onclick=function(){
   var k=asking;asking=null;document.getElementById('ask').classList.remove('on');
   if(k)finishCell(k,false);
 };
+function allWird(){
+  var d=PLAN.days[VIEW];
+  if(!d||d.special)return;
+  showBar('▶ بجهّز الورد كله…');
+  dayKeys(d).then(function(keys){
+    if(!keys.length){hideBar();alert('مفيش آيات في اليوم ده');return}
+    var list=keys.map(function(k){return {verse_key:k}});
+    playVerses(list,'الورد كله — '+(d.name||''),1,cellOpts('hifz').sp||1);
+  }).catch(function(){hideBar();alert('تعذّر تحميل الآيات، جرّبي تاني')});
+}
 function renderHeader(){
   var d=PLAN.days[VIEW]||{};
   document.getElementById('ttl').innerHTML='أوراد '+(d.name||'')+
@@ -338,7 +450,18 @@ function renderCells(){
        '</div>';
   });
   h+='</div>';
+  h+='<div class="selfsec">'+
+     '<button class="allbtn" id="allBtn" type="button">▶ شغّل الورد كله ورا بعضه</button>'+
+     '<div class="selfrow">'+
+       '<button class="sbtn" id="selfBtn" type="button">🎙 السرد الذاتي · ١٥ دقيقة</button>'+
+       '<span class="stim" id="selfTim">'+fmt(SELFDUR)+'</span>'+
+     '</div>'+
+     '</div>';
   host.innerHTML=h;
+  var ab=document.getElementById('allBtn');
+  if(ab)ab.onclick=function(){allWird()};
+  var sb=document.getElementById('selfBtn');
+  if(sb)sb.onclick=function(){ if(selfState()&&!selfState().done) selfStop(); else selfStart(); };
   CELLS.forEach(function(c){
     var k=c[0],o=cellOpts(k);
     var rp=document.getElementById('rp-'+k),sp=document.getElementById('sp-'+k);
@@ -389,7 +512,40 @@ function renderWeek(){
     r.onclick=function(){setView(r.getAttribute('data-k'))};
   })(rows[i])}
 }
-function renderAll(){renderHeader();renderCells();renderLog();renderWeek();tick()}
+function renderOff(){
+  var host=document.getElementById('offArea');
+  if(!host||!PLAN)return;
+  var m=dlMap(),total=0,h='';
+  WEEK.forEach(function(k){
+    var d=PLAN.days[k];
+    if(!d)return;
+    var rec=m[k],sz=rec?rec.bytes:0,prog=DLP[k];
+    if(rec)total+=sz;
+    var status=d.special?'—':(prog?('بينزّل '+ar(prog.i)+'/'+ar(prog.n)):(rec?('✓ '+mb(sz)):'مش منزّل'));
+    h+='<div class="orow"><span class="on2">'+d.name+'</span><span class="osz'+(rec?' on':'')+'" id="osz-'+k+'">'+status+'</span>';
+    if(d.special)h+='<span class="oic"></span>';
+    else h+='<span class="oic"><button type="button" data-dl="'+k+'"'+(rec||prog?' disabled':'')+' aria-label="نزّلي ورد '+d.name+'">⬇</button><button type="button" data-del="'+k+'"'+(rec?'':' disabled')+' aria-label="امسحي ورد '+d.name+'">🗑</button></span>';
+    h+='</div>';
+  });
+  h+='<div class="orow tot"><span class="on2">المجموع المنزّل</span><span class="osz on">'+(total?mb(total):'٠ ميجا')+'</span></div>';
+  h+='<p class="ostore" id="ostore">…</p>';
+  host.innerHTML=h;
+  var bs=host.querySelectorAll('button[data-dl],button[data-del]');
+  for(var i=0;i<bs.length;i++){(function(b){
+    b.onclick=function(){
+      var dk=b.getAttribute('data-dl'),rk=b.getAttribute('data-del');
+      if(dk)dlDay(dk); else if(rk)delDay(rk);
+    };
+  })(bs[i])}
+  var ostore=document.getElementById('ostore');
+  if(navigator.storage&&navigator.storage.estimate){
+    navigator.storage.estimate().then(function(e){
+      if(!ostore)return;
+      ostore.textContent='المستخدَم على جهازك: '+mb(e.usage||0)+((e.quota)?(' من '+mb(e.quota)):'');
+    }).catch(function(){if(ostore)ostore.textContent='المتصفح مش بيقول حجم التخزين'});
+  }else if(ostore){ostore.textContent='المتصفح مش بيقول حجم التخزين'}
+}
+function renderAll(){renderHeader();renderCells();renderLog();renderWeek();renderOff();tick()}
 function setView(k){
   if(!k||!PLAN.days[k])return;
   VIEW=k;
